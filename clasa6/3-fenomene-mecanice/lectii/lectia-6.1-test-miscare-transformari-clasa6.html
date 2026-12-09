@@ -44,7 +44,8 @@ dialog{max-width:min(90vw,32rem);border:1px solid var(--line);border-radius:.8re
 <label>Clasa<input name="className" required maxlength="20" placeholder="VI A"></label>
 <label>Numărul din catalog<input name="catalog" type="number" min="1" max="31" step="1" required></label>
 </div>
-<p><strong>Avertisment.</strong> Copierea, decuparea și lipirea sunt blocate în timpul testului. Dacă schimbi fila sau părăsești fereastra, vei vedea un avertisment și vei putea continua.</p>
+<label><input name="integrity" type="checkbox" checked style="width:auto"> Mod anticopiere</label>
+<p>Când modul este activ, copierea, decuparea și lipirea sunt blocate. Raportul consemnează încercările blocate și părăsirile filei sau ferestrei. La revenire poți continua lucrul.</p>
 <button type="submit">Începe testul</button>
 <p id="setup-message" role="status"></p>
 </form>
@@ -60,7 +61,7 @@ dialog{max-width:min(90vw,32rem);border:1px solid var(--line);border-radius:.8re
 </form>
 <section id="report" hidden>
 <h2 tabindex="-1">Rezultatul testului</h2>
-<p id="report-student"></p><p id="score"></p><p id="report-status"></p>
+<p id="report-student"></p><p id="score"></p><p id="report-status"></p><p id="report-integrity"></p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Item</th><th scope="col">Răspunsul elevului</th><th scope="col">Răspuns corect</th><th scope="col">Feedback</th><th scope="col">Puncte</th></tr></thead><tbody id="report-rows"></tbody></table></div>
 <p><button id="print" type="button">Tipărește / Salvează PDF</button></p>
 </section>
@@ -363,23 +364,33 @@ $('identify').addEventListener('submit', event => {
     $('setup-message').textContent = 'Completează numele, clasa și un număr de catalog între 1 și 31.';
     return;
   }
-  attempt = {student,className,catalog,answers:{}};
+  attempt = {student,className,catalog,answers:{},integrity:data.has('integrity'),events:{}};
   save();
   begin();
 });
 
 function activeIntegrity() {
-  return Boolean(attempt && !attempt.reason);
+  return Boolean(attempt && !attempt.reason && attempt.integrity !== false);
 }
-for (const kind of ['copy', 'cut', 'paste', 'drop']) {
+function recordEvent(kind) {
+  attempt.events ||= {};
+  attempt.events[kind] = (attempt.events[kind] || 0) + 1;
+  save();
+}
+const blockedActions = {copy:'Copierea',cut:'Decuparea',paste:'Lipirea',drop:'Inserarea prin tragere'};
+for (const [kind,label] of Object.entries(blockedActions)) {
   document.addEventListener(kind, event => {
-    if (activeIntegrity()) event.preventDefault();
+    if (!activeIntegrity()) return;
+    event.preventDefault();
+    recordEvent(kind);
+    $('integrity-warning').textContent = label + ' a fost blocată.';
   });
 }
 function leave() {
   if (!activeIntegrity() || outside) return;
   outside = true;
   resumeRequired = true;
+  recordEvent('leave');
   $('integrity-warning').textContent = '';
 }
 function returnToTest() {
@@ -426,6 +437,12 @@ function showReport() {
   $('report-student').textContent = candidate();
   $('score').textContent = 'Nota: ' + pointsText(grade / 100) + ' / 10 (include 1 p din oficiu).';
   $('report-status').textContent = attempt.reason;
+  const events = attempt.events || {};
+  $('report-integrity').textContent = attempt.integrity === false ? 'Mod anticopiere dezactivat.' :
+    'Mod anticopiere activ · Părăsiri ale filei sau ferestrei: ' + (events.leave || 0) +
+    ' · Copieri blocate: ' + (events.copy || 0) + ' · Decupări blocate: ' + (events.cut || 0) +
+    ' · Lipiri blocate: ' + (events.paste || 0) + ' · Inserări prin tragere blocate: ' + (events.drop || 0) + '.';
+
   $('report').hidden = false;
   $('report').querySelector('h2').focus();
 }

@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test · Forțe mecanice · Clasa a VII-a</title>
+<style>
+:root{color-scheme:light;--ink:#172e43;--accent:#0b6861;--line:#cbdde5;--paper:#fff;--muted:#415d70}
+*{box-sizing:border-box}body{margin:0;background:#eff5f7;color:var(--ink);font:1rem/1.6 system-ui,sans-serif}
+main{width:min(100% - 1.5rem,1040px);margin:1rem auto 3rem}header,section,.bar{border-radius:1rem;padding:clamp(1rem,3vw,2rem);margin-bottom:1rem}
+header{background:#12354c;color:white}header p{margin:0}h1{font-size:clamp(1.7rem,5vw,3rem);line-height:1.13;margin:.25rem 0}h2,h3{line-height:1.25;margin-top:0}
+section,.bar{background:var(--paper);border:1px solid var(--line)}label{display:block;font-weight:600}
+input,select,button{font:inherit}input,select{width:100%;min-width:0;padding:.6rem;border:1px solid #7994a5;border-radius:.45rem;background:white;color:var(--ink)}
+button{min-height:44px;background:var(--accent);border:0;border-radius:.5rem;color:white;padding:.55rem .85rem;font-weight:650;cursor:pointer}
+button.secondary{color:#124442;background:#e3f0ef}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a34a08;outline-offset:2px}
+[hidden]{display:none!important}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:1rem}
+.formula,.data{background:#edf6fb;border-left:4px solid #4290a1;padding:.7rem 1rem;margin:.75rem 0}
+.step{margin:.75rem 0}.step-label{font-weight:650;margin:.4rem 0}
+.answer-line,.keys{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.answer-line input{width:min(9rem,100%)}.answer-line select{width:auto;max-width:100%}
+.keys{margin-top:.45rem}.keys button{min-width:2.7rem;padding:.4rem .55rem}
+.fraction{display:inline-grid;gap:.28rem;vertical-align:middle;max-width:100%}
+.fraction input{width:min(8rem,100%)}.fraction input:first-child{grid-row:1}.fraction input:nth-child(2){grid-row:3}
+.fraction::after{content:"";height:2px;background:currentColor;grid-row:2;grid-column:1}
+tbody tr[data-correct="false"]{background:#fff0e7}
+fieldset{min-width:0;border:1px solid var(--line);border-radius:.7rem;padding:.85rem;margin:.85rem 0}
+legend{font-weight:700;padding:0 .35rem;max-width:100%}.entry{display:grid;grid-template-columns:minmax(0,9rem) auto auto;gap:.45rem;justify-content:start;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}.bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.65rem 1rem}
+
+
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:.45rem;border-bottom:1px solid var(--line)}th{background:#edf6fb}
+dialog{max-width:min(90vw,32rem);border:1px solid var(--line);border-radius:.8rem;padding:1.2rem;color:var(--ink)}dialog::backdrop{background:#12354cbb}.muted{color:var(--muted)}
+@media print{body{background:white}main{width:100%;margin:0}header,#setup,#work,#bar,#report button{display:none!important}#report{border:0;padding:0}tr{break-inside:avoid}thead{display:table-header-group}}
+</style>
+</head>
+<body>
+<main>
+<header><p>Fizică · Clasa a VII-a</p><h1>Forțe mecanice</h1><p>Test de evaluare</p></header>
+<section id="setup">
+<h2>Datele elevului</h2>
+<form id="identify">
+<div class="grid">
+<label>Numele și prenumele<input name="student" required maxlength="100" autocomplete="name"></label>
+<label>Clasa<input name="className" required maxlength="20" placeholder="VII A"></label>
+<label>Numărul din catalog<input name="catalog" type="number" min="1" max="31" step="1" required></label>
+</div>
+<label><input name="integrity" type="checkbox" checked style="width:auto"> Mod anticopiere</label>
+<p>Când modul este activ, copierea, decuparea și lipirea sunt blocate. Raportul consemnează încercările blocate și părăsirile filei sau ferestrei. La revenire poți continua lucrul.</p>
+<button type="submit">Începe testul</button>
+<p id="setup-message" role="status"></p>
+</form>
+</section>
+<div id="bar" class="bar" hidden><span id="candidate"></span><span id="progress"></span><span id="integrity-warning" role="status"></span></div>
+<form id="work" hidden>
+<section>
+<h2>Subiecte</h2>
+<p>Alege un singur răspuns la fiecare întrebare, apoi completează pașii indicați la probleme. Pe Pământ, folosește <strong>g = 10 N/kg</strong>. Poți scrie valoarea cu sau fără unitate, inclusiv lipită de număr (de exemplu 25N). Se acordă <strong>1 punct din oficiu</strong>.</p>
+<p>În formule, notează greutatea cu G, reacțiunea normală cu N, frecarea cu Ff, coeficientul de frecare cu μ și rezultanta cu R.</p>
+</section>
+<div id="problems"></div>
+<section><button type="submit">Predă testul</button></section>
+</form>
+<section id="report" hidden>
+<h2 tabindex="-1">Rezultatul testului</h2>
+<p id="report-student"></p><p id="score"></p><p id="report-status"></p><p id="report-integrity"></p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Item</th><th scope="col">Răspunsul elevului</th><th scope="col">Răspuns corect</th><th scope="col">Feedback</th><th scope="col">Puncte</th></tr></thead><tbody id="report-rows"></tbody></table></div>
+<p><button id="print" type="button">Tipărește / Salvează PDF</button></p>
+</section>
+
+<dialog id="submit-check" aria-labelledby="submit-title">
+<h2 id="submit-title">Predai testul?</h2>
+<p>Răspunsurile vor fi evaluate.</p>
+<div class="row"><button id="submit-cancel" class="secondary" type="button" autofocus>Continuă lucrul</button><button id="submit-confirm" type="button">Confirmă predarea</button></div>
+</dialog>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const pointsText = value => new Intl.NumberFormat('ro-RO',{maximumFractionDigits:2}).format(value);
+const fmt = value => new Intl.NumberFormat('ro-RO', {maximumFractionDigits:2, useGrouping:false}).format(value);
+const storageKey = 'test-forte-clasa7-v1';
+const problemNodes = $('problems');
+let attempt;
+let items = [];
+let outside = false;
+let resumeRequired = false;
+
+function makeVariant(number) {
+  const num = (id,prompt,unit,value,points,layout) => ({id,prompt,unit,expected:[value],points,layout});
+  const formula = (id,prompt,prefix,left,right,points,layout='product') =>
+    ({id,prompt,prefix,expected:[left,right],points,layout});
+  const choice = (id,prompt,options,points=.5) => {
+    const shift = (number + id.charCodeAt(id.length-1)) % options.length;
+    return {id,prompt,options:options.slice(shift).concat(options.slice(0,shift)),expected:[options[0]],points,choice:true};
+  };
+  const kg = number + 5;
+  const robot = 2 * (20 + number);
+  const supported = 4 + number;
+  const normal = 20 * (number+3);
+  const mu = [.15,.2,.25,.3,.35][(number-1)%5];
+  const first = 14 + 2 * number, second = 10 + number;
+  const same = number % 2 === 0;
+  const r = same ? first + second : first - second;
+  const other = same ? first - second : first + second;
+  const block = 8 + number, blockG = block * 10, blockF = blockG * mu;
+  const crate = 2 * (5 + number), crateG = 10 * crate;
+  const crateMu = [.15,.25,.35][(number-1)%3];
+  const crateF = crateMu * crateG;
+  const sense = number % 2 ? 'spre dreapta' : 'spre stânga';
+  const opposite = number % 2 ? 'spre stânga' : 'spre dreapta';
+  const result = 5 + number, pull = crateF + result;
+  const force = value => fmt(value) + ' N';
+  return [
+    {title:'I · Întrebări cu alegere unică (3,50 p)',items:[
+      choice('1','O bicicletă are masa de '+kg+' kg pe Pământ. Ce greutate are?',
+        [force(kg*10),force(kg),force(kg/10),force(kg*100)]),
+      choice('2','Un robot are masa de '+robot+' kg. Pe satelitul Europa, g = 1,3 N/kg. Ce greutate are robotul?',
+        [force(robot*1.3),force(robot*10),force(robot),force(robot/10)]),
+      choice('3','Un obiect cu masa de '+supported+' kg stă pe o masă orizontală. Pe verticală acționează numai greutatea și reacțiunea normală. Cum este reacțiunea normală?',
+        [force(supported*10)+' vertical în sus',force(supported*10)+' vertical în jos',force(supported)+' vertical în sus','0 N']),
+      choice('4','Un schior alunecă în jos pe o pârtie. Cum este orientată forța de frecare exercitată de zăpadă asupra schiurilor?',
+        ['Paralel cu pârtia, în sus','Paralel cu pârtia, în jos','Perpendicular pe pârtie','Vertical în jos']),
+      choice('5','Un corp alunecă pe o suprafață cu N = '+force(normal)+' și μ = '+fmt(mu)+'. Care este modulul frecării?',
+        [force(normal*mu),force(normal),force(normal+10),force(normal*2)]),
+      choice('6','Cum se citește corect forța indicată de dinamometru?',
+        ['În dreptul indicatorului, după ce s-a stabilizat','În timp ce indicatorul oscilează','Direct în kilograme','După ce se trage cârligul până la capătul scalei']),
+      choice('7','Două forțe coliniare de '+force(first)+' și '+force(second)+' acționează asupra unui cărucior. Prima este spre est, a doua spre '+
+        (same?'est.':'vest.')+' Care este rezultanta lor?',
+        [force(r)+' spre est',force(r)+' spre vest',force(other)+' spre est',force(other)+' spre vest'])
+    ]},
+    {title:'II · Problema 1 · Forța de frecare (2,50 p)',
+     data:'Un bloc de piatră de '+(block*1000)+' g alunecă pe o suprafață orizontală. Coeficientul de frecare la alunecare este μ = '+fmt(mu)+
+       '. Pe verticală acționează numai greutatea și reacțiunea normală. Calculează modulul forței de frecare.',items:[
+      num('8.1','Transformă masa din grame în kilograme.','kg',block,.5),
+      formula('8.2','Completează formula forței de greutate.','G =','m','g',.25),
+      num('8.3','Calculează forța de greutate.','N',blockG,.25),
+      num('8.4','Dedu modulul reacțiunii normale.','N',blockG,.5),
+      formula('8.5','Completează formula frecării.','Ff =','μ','n',.25),
+      num('8.6','Înlocuiește datele, calculează și scrie modulul forței de frecare.','N',blockF,.75,'result')
+    ]},
+    {title:'III · Problema 2 · Frecarea și rezultanta (3 p)',
+     data:'O ladă cu masa m = '+crate+' kg alunecă '+sense+' pe o podea orizontală. Coeficientul de frecare este μ = '+fmt(crateMu)+
+       '. O forță orizontală F = '+force(pull)+' trage lada '+sense+
+       '. Pe verticală acționează numai greutatea și reacțiunea normală. Determină modulul și sensul frecării și al rezultantei.',items:[
+      num('9.1','Calculează modulul reacțiunii normale.','N',crateG,.5),
+      formula('9.2','Completează formula frecării.','Ff =','μ','n',.25),
+      num('9.3','Înlocuiește datele și calculează modulul frecării.','N',crateF,.5,'result'),
+      choice('9.4','În ce sens acționează forța de frecare?', [opposite,sense,'vertical în sus'],.5),
+      formula('9.5','Completează formula modulului rezultantei.','R =','f','ff',.25,'difference'),
+      num('9.6','Înlocuiește valorile și calculează modulul rezultantei.','N',result,.5,'result'),
+      choice('9.7','În ce sens acționează rezultanta?', [sense,opposite,'vertical în jos'],.5)
+    ]}
+  ];
+}
+
+function save() {
+  try { sessionStorage.setItem(storageKey, JSON.stringify(attempt)); } catch {}
+}
+function restore() {
+  try { return JSON.parse(sessionStorage.getItem(storageKey)); } catch { return null; }
+}
+
+function formatValue(value) {
+  return typeof value === 'number' ? fmt(value) : ({n:'N',f:'F',ff:'Ff'})[value] || value;
+}
+
+function readStep(item) {
+  return attempt.answers[item.id] || [];
+}
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function renderProblems() {
+  problemNodes.replaceChildren();
+  const groups = makeVariant(attempt.catalog);
+  items = groups.flatMap(group => group.items);
+  for (const group of groups) {
+    const section = element('section');
+    section.append(element('h2',group.title));
+    if (group.data) section.append(element('p',group.data,'data'));
+    for (const item of group.items) section.append(renderStep(item));
+    problemNodes.append(section);
+  }
+}
+function renderStep(item) {
+  const field = element('fieldset',null,'step');
+  field.append(element('legend', item.id + ' · ' + item.prompt + ' (' + pointsText(item.points) + ' p)'));
+  const line = element('div',null,'answer-line');
+  const keys = element('div',null,'keys');
+  const saved = readStep(item);
+  let current;
+  function input(label, i, numeric) {
+    const control = element('input');
+    control.setAttribute('aria-label',label);
+    control.autocomplete = 'off';
+    control.maxLength = 36;
+    control.inputMode = numeric ? 'decimal' : 'text';
+    control.value = saved[i] || '';
+    control.addEventListener('focus', () => current = control);
+    control.addEventListener('input', () => {
+      (attempt.answers[item.id] ||= [])[i] = control.value;
+      save();
+      updateProgress();
+    });
+    current ||= control;
+    return control;
+  }
+  if (item.choice) {
+    const select = element('select');
+    select.setAttribute('aria-label',item.prompt);
+    select.add(new Option('Alege răspunsul',''));
+    item.options.forEach(value => select.add(new Option(value,value)));
+    select.value = saved[0] || '';
+    select.addEventListener('change', () => {
+      attempt.answers[item.id] = [select.value];
+      save();
+      updateProgress();
+    });
+    field.append(select);
+    return field;
+  }
+  const pair = item.expected.length === 2;
+  const numeric = !pair || item.numeric;
+  if (item.prefix) line.append(element('span',item.prefix));
+  if (item.layout === 'fraction') {
+    const fraction = element('div',null,'fraction');
+    fraction.append(input('Numărător',0,numeric),input('Numitor',1,numeric));
+    line.append(fraction);
+  } else if (item.layout === 'product' || item.layout === 'difference') {
+    const product = item.layout === 'product';
+    line.append(input(product?'Primul factor':'Descăzut',0,numeric),element('span',product?'×':'−'),
+      input(product?'Al doilea factor':'Scăzător',1,numeric));
+  } else {
+    line.append(input('Valoare',0,true));
+    if (item.layout === 'result') {
+      const mode = element('select');
+      mode.setAttribute('aria-label','Afișarea unității de măsură');
+      mode.add(new Option('Fără unitate', 'without'));
+      mode.add(new Option('Cu unitate', 'with'));
+      mode.value = saved[2] || 'without';
+      const unit = input('Unitatea de măsură',1,false);
+      current = line.querySelector('input');
+      unit.placeholder = 'Unitate';
+      unit.hidden = mode.value !== 'with';
+      mode.addEventListener('change', () => {
+        (attempt.answers[item.id] ||= [])[2] = mode.value;
+        unit.hidden = mode.value !== 'with';
+        save();
+        updateProgress();
+      });
+      line.append(mode,unit,element('span','Unitate cerută: ' + item.unit));
+    } else line.append(element('span',item.unit));
+  }
+  const buttons = !numeric ? [['μ','Introdu μ']] :
+    [[',','Virgulă'],['+','Adunare'],['−','Scădere'],['×','Înmulțire'],['÷','Împărțire'],['=','Egal']];
+  for (const [symbol,label] of buttons) {
+    const key = element('button',symbol,'secondary');
+    key.type = 'button';
+    key.setAttribute('aria-label',label);
+    key.addEventListener('click', () => {
+      if (current.getAttribute('aria-label') === 'Unitatea de măsură') current = line.querySelector('input');
+      current.setRangeText(symbol,current.selectionStart,current.selectionEnd,'end');
+      current.dispatchEvent(new Event('input'));
+      current.focus();
+    });
+    keys.append(key);
+  }
+  field.append(line,keys);
+  return field;
+}
+
+function updateProgress() {
+  const count = items.filter(item => {
+    const values = readStep(item);
+    const length = values[2] === 'with' ? 2 : item.expected.length;
+    return Array.from({length}, (_,i) => values[i]?.trim() ||
+      (i === 1 && item.layout === 'result' && splitMeasurement(values[0] || '').unit)).every(Boolean);
+  }).length;
+  $('progress').textContent = count + ' / ' + items.length + ' pași completați';
+}
+
+function evaluateNumber(raw, allowOperations) {
+  const source = raw.replace(/\s/g,'').replace(/,/g,'.').replace(/−/g,'-').replace(/×/g,'*').replace(/÷/g,'/');
+  if (!allowOperations && !/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(source)) return NaN;
+  const tokens = source.match(/\d+(?:\.\d+)?|\.\d+|[-+*/]/g) || [];
+  if (!tokens.length || tokens.join('') !== source) return NaN;
+  let index = 0;
+  function number() {
+    const sign = tokens[index] === '-' ? -1 : 1;
+    if (tokens[index] === '-' || tokens[index] === '+') index++;
+    const token = tokens[index++];
+    return token && /^\d|^\.\d/.test(token) ? sign * Number(token) : NaN;
+  }
+  function term() {
+    let value = number();
+    while (tokens[index] === '*' || tokens[index] === '/') {
+      const op = tokens[index++];
+      const factor = number();
+      value = op === '*' ? value * factor : value / factor;
+    }
+    return value;
+  }
+  let value = term();
+  while (tokens[index] === '+' || tokens[index] === '-') {
+    const op = tokens[index++];
+    const other = term();
+    value = op === '+' ? value + other : value - other;
+  }
+  return index === tokens.length && Number.isFinite(value) ? value : NaN;
+}
+
+function splitMeasurement(raw) {
+  const match = /([a-z]+(?:\s*\/\s*[a-z]+)?)$/i.exec(raw.trim());
+  return match ? {value:raw.trim().slice(0,match.index), unit:match[0].replace(/\s/g,'')} :
+    {value:raw, unit:''};
+}
+
+function gradeStep(item) {
+  const values = readStep(item).map(value => value.trim());
+  const symbol = value => value.toLowerCase().replace(/\s/g,'').replace(/_/g,'').replace(/^fꜰ$/,'ff');
+  const validNumber = (raw, expected) => {
+    const allowOperations = true;
+    const parts = raw.split('=');
+    if (parts.length > (allowOperations ? 2 : 1)) return false;
+    return parts.every(part => {
+      const measurement = splitMeasurement(part);
+      return (!measurement.unit || measurement.unit === item.unit) &&
+        Math.abs(evaluateNumber(measurement.value,allowOperations) - expected) < 1e-8;
+    });
+  };
+  const correct = (raw,expected) => item.choice ? raw === expected : typeof expected === 'number' ? validNumber(raw,expected) : symbol(raw) === expected;
+  const checks = item.expected.map((expected,i) => correct(values[i] || '',expected));
+  if (item.layout === 'product' && !checks.every(Boolean)) {
+    const reversed = item.expected.map((expected,i) => correct(values[1-i] || '',expected));
+    if (reversed.filter(Boolean).length > checks.filter(Boolean).length) checks.splice(0,2,...reversed.reverse());
+  }
+  const partLabels = item.layout === 'fraction' ? ['Numărător','Numitor'] :
+    item.layout === 'product' ? ['Primul factor','Al doilea factor'] : item.layout === 'difference' ? ['Descăzut','Scăzător'] : [item.choice ? 'Răspuns' : 'Valoare'];
+  if (item.layout === 'result' && values[2] === 'with') {
+    partLabels.push('Unitate');
+    const inlineUnit = splitMeasurement(values[0] || '').unit;
+    const separateUnit = (values[1] || '').replace(/\s/g,'');
+    checks.push((separateUnit || inlineUnit) === item.unit);
+    if (!values[1] && inlineUnit) values[1] = inlineUnit;
+  }
+  const sign = item.layout === 'fraction' ? ' / ' : item.layout === 'difference' ? ' − ' : ' × ';
+  const prefix = item.prefix ? item.prefix + ' ' : '';
+  const response = item.expected.length === 2 ? prefix + [values[0] || '—',values[1] || '—'].join(sign) :
+    (values[0] || '—') + (values[2] === 'with' && values[1] !== splitMeasurement(values[0] || '').unit ? ' ' + (values[1] || '—') : '');
+  const solution = prefix + item.expected.map(formatValue).join(sign) + (item.unit ? ' ' + item.unit : '');
+  const correctCount = checks.filter(Boolean).length;
+  const maximum = Math.round(item.points*100);
+  const earned = correctCount === checks.length ? maximum : Math.floor(maximum * correctCount / checks.length);
+  const feedback = checks.every(Boolean) ? 'Corect' : checks.flatMap((ok,i) =>
+    ok ? [] : [partLabels[i] + (values[i] ? ' incorect(ă)' : ' necompletat(ă)')]).join(' · ');
+  return {response,solution,feedback,earned,maximum,correct:checks.every(Boolean)};
+}
+
+function candidate() {
+  return attempt.student + ' · ' + attempt.className + ' · Varianta ' + attempt.catalog;
+}
+function begin() {
+  $('setup').hidden = true;
+  $('candidate').textContent = candidate();
+  renderProblems();
+  if (attempt.reason) {
+    showReport();
+    return;
+  }
+  $('bar').hidden = $('work').hidden = false;
+  updateProgress();
+}
+$('identify').addEventListener('submit', event => {
+  event.preventDefault();
+  const data = new FormData(event.currentTarget);
+  const student = data.get('student').trim();
+  const className = data.get('className').trim();
+  const catalog = Number(data.get('catalog'));
+  if (!student || !className || !Number.isInteger(catalog) || catalog < 1 || catalog > 31) {
+    $('setup-message').textContent = 'Completează numele, clasa și un număr de catalog între 1 și 31.';
+    return;
+  }
+  attempt = {student,className,catalog,answers:{},integrity:data.has('integrity'),events:{}};
+  save();
+  begin();
+});
+
+function activeIntegrity() {
+  return Boolean(attempt && !attempt.reason && attempt.integrity !== false);
+}
+function recordEvent(kind) {
+  attempt.events ||= {};
+  attempt.events[kind] = (attempt.events[kind] || 0) + 1;
+  save();
+}
+const blockedActions = {copy:'Copierea',cut:'Decuparea',paste:'Lipirea',drop:'Inserarea prin tragere'};
+for (const [kind,label] of Object.entries(blockedActions)) {
+  document.addEventListener(kind, event => {
+    if (!activeIntegrity()) return;
+    event.preventDefault();
+    recordEvent(kind);
+    $('integrity-warning').textContent = label + ' a fost blocată.';
+  });
+}
+function leave() {
+  if (!activeIntegrity() || outside) return;
+  outside = true;
+  resumeRequired = true;
+  recordEvent('leave');
+  $('integrity-warning').textContent = '';
+}
+function returnToTest() {
+  if (!activeIntegrity() || document.hidden) return;
+  outside = false;
+  if (resumeRequired) {
+    resumeRequired = false;
+    $('integrity-warning').textContent = 'Ai părăsit fereastra testului. Poți continua lucrul.';
+  }
+}
+document.addEventListener('visibilitychange', () => document.hidden ? leave() : returnToTest());
+window.addEventListener('blur', leave);
+window.addEventListener('focus', returnToTest);
+$('work').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!$('submit-check').open) $('submit-check').showModal();
+});
+$('submit-cancel').addEventListener('click', () => $('submit-check').close());
+$('submit-confirm').addEventListener('click', () => {
+  finish('Test predat de elev.');
+});
+function finish(reason) {
+  if (attempt.reason) return;
+  attempt.reason = reason;
+  save();
+  showReport();
+}
+function showReport() {
+  $('bar').hidden = $('work').hidden = true;
+  if ($('submit-check').open) $('submit-check').close();
+  let grade = 100;
+  const rows = $('report-rows');
+  rows.replaceChildren();
+  for (const item of items) {
+    const result = gradeStep(item);
+    grade += result.earned;
+    const row = rows.insertRow();
+    row.dataset.correct = String(result.correct);
+    for (const cell of [item.id + '. ' + item.prompt, result.response, result.solution, result.feedback,
+      pointsText(result.earned / 100) + ' / ' + pointsText(result.maximum / 100)]) {
+      row.insertCell().textContent = cell;
+    }
+  }
+  $('report-student').textContent = candidate();
+  $('score').textContent = 'Nota: ' + pointsText(grade / 100) + ' / 10 (include 1 p din oficiu).';
+  $('report-status').textContent = attempt.reason;
+  const events = attempt.events || {};
+  $('report-integrity').textContent = attempt.integrity === false ? 'Mod anticopiere dezactivat.' :
+    'Mod anticopiere activ · Părăsiri ale filei sau ferestrei: ' + (events.leave || 0) +
+    ' · Copieri blocate: ' + (events.copy || 0) + ' · Decupări blocate: ' + (events.cut || 0) +
+    ' · Lipiri blocate: ' + (events.paste || 0) + ' · Inserări prin tragere blocate: ' + (events.drop || 0) + '.';
+
+  $('report').hidden = false;
+  $('report').querySelector('h2').focus();
+}
+$('print').addEventListener('click', () => window.print());
+
+attempt = restore();
+if (attempt) begin();
+</script>
+</body>
+</html>

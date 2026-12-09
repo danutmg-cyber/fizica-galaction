@@ -15,6 +15,14 @@ button{min-height:44px;background:var(--accent);border:0;border-radius:.5rem;col
 button.secondary{color:#124442;background:#e3f0ef}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a34a08;outline-offset:2px}
 [hidden]{display:none!important}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:1rem}
 .formula,.data{background:#edf6fb;border-left:4px solid #4290a1;padding:.7rem 1rem;margin:.75rem 0}
+.step{margin:.75rem 0}.step-label{font-weight:650;margin:.4rem 0}
+.answer-line,.keys{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.answer-line input{width:min(9rem,100%)}.answer-line select{width:auto;max-width:100%}
+.keys{margin-top:.45rem}.keys button{min-width:2.7rem;padding:.4rem .55rem}
+.fraction{display:inline-grid;gap:.28rem;vertical-align:middle;max-width:100%}
+.fraction input{width:min(8rem,100%)}.fraction input:first-child{grid-row:1}.fraction input:nth-child(2){grid-row:3}
+.fraction::after{content:"";height:2px;background:currentColor;grid-row:2;grid-column:1}
+tbody tr[data-correct="false"]{background:#fff0e7}
 fieldset{min-width:0;border:1px solid var(--line);border-radius:.7rem;padding:.85rem;margin:.85rem 0}
 legend{font-weight:700;padding:0 .35rem;max-width:100%}.entry{display:grid;grid-template-columns:minmax(0,9rem) auto auto;gap:.45rem;justify-content:start;align-items:center}
 .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}.bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.65rem 1rem}
@@ -45,7 +53,7 @@ dialog{max-width:min(90vw,32rem);border:1px solid var(--line);border-radius:.8re
 <form id="work" hidden>
 <section>
 <h2>Subiecte</h2>
-<p>Scrie calculele în caiet. În casete introdu doar valorile numerice, în unitățile indicate. Poți folosi virgula pentru zecimale. Se acordă <strong>1 punct din oficiu</strong>.</p>
+<p>Scrie calculele în caiet. La probleme, completează toți pașii. În formule folosește d pentru distanță, v pentru viteză și Δt (sau t) pentru durată. Poți scrie răspunsul numeric cu sau fără unitatea de măsură, de exemplu 2,2m/s sau 2,2 m/s. Se acordă <strong>1 punct din oficiu</strong>.</p>
 </section>
 <div id="problems"></div>
 <section><button type="submit">Predă testul</button></section>
@@ -53,7 +61,7 @@ dialog{max-width:min(90vw,32rem);border:1px solid var(--line);border-radius:.8re
 <section id="report" hidden>
 <h2 tabindex="-1">Rezultatul testului</h2>
 <p id="report-student"></p><p id="score"></p><p id="report-status"></p>
-<div class="table-wrap"><table><thead><tr><th scope="col">Item</th><th scope="col">Răspunsul elevului</th><th scope="col">Răspuns corect</th><th scope="col">Puncte</th></tr></thead><tbody id="report-rows"></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Item</th><th scope="col">Răspunsul elevului</th><th scope="col">Răspuns corect</th><th scope="col">Feedback</th><th scope="col">Puncte</th></tr></thead><tbody id="report-rows"></tbody></table></div>
 <p><button id="print" type="button">Tipărește / Salvează PDF</button></p>
 </section>
 
@@ -66,52 +74,78 @@ dialog{max-width:min(90vw,32rem);border:1px solid var(--line);border-radius:.8re
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
+const pointsText = value => new Intl.NumberFormat('ro-RO',{maximumFractionDigits:2}).format(value);
 const fmt = value => new Intl.NumberFormat('ro-RO', {maximumFractionDigits:1, useGrouping:false}).format(value);
-const storageKey = 'test-miscare-clasa6-v1';
+const storageKey = 'test-miscare-clasa6-ghidat-v1';
 const problemNodes = $('problems');
-const itemLabels = ['1','2','3','4','5','6a','6b','6c','7','8'];
 let attempt;
 let items = [];
 let outside = false;
 let resumeRequired = false;
 
 function makeVariant(number) {
-  const numeric = (prompt, unit, expected, points) => ({prompt, unit, expected, points});
-  const highwayStart = 20 + 2 * number;
-  const highwayEnd = highwayStart + 7 + number;
+  const decimals = value => value.toLocaleString('ro-RO',{maximumFractionDigits:5,useGrouping:false});
+  const step = (id, prompt, unit, expected, points, extra = {}) => ({id,prompt,unit,expected:[expected],points,...extra});
+  const pair = (id, prompt, left, right, points, layout, prefix, numeric = false) => ({
+    id,prompt,expected:[left,right],points,layout,prefix,numeric
+  });
+  const start = 20 + 2 * number;
+  const end = start + 7 + number;
   const timeStart = 12 * 60 + number;
   const duration = 45 + 3 * number;
   const minutes = 5 * (1 + number % 4);
-  const speedTenths = 21 + (number - 1) + Math.floor((number - 1) / 9);
+  const speedTenths = 20 + number + Math.floor((number - 1) / 9) + 1;
   const speed = speedTenths / 10;
   const distanceMeters = speedTenths * minutes * 6;
   const travelSpeed = 4 + number % 9;
   const travelSeconds = (71 + 2 * number) / 10;
+  const cartDistance = travelSpeed * travelSeconds;
+  const runnerSpeed = (22 + number) / 10;
+  const runnerMinutes = 1 + number % 4;
+  const runnerSeconds = 60 * runnerMinutes;
   const clock = seconds => [Math.floor(seconds / 60), seconds % 60].map(value => String(value).padStart(2, '0')).join(':');
+
+  function problem(id, title, data, {conversions, target, unit, operands, layout, result}) {
+    const second = pair(id + '.2', 'Scrie formula vitezei.', 'd', 't', target === 'v' ? .4 : .25, 'fraction','v =');
+    const third = target === 'v' ? [] : [pair(id + '.3', 'Izolează necunoscuta din formula vitezei.',
+      target === 't' ? 'd' : 'v', target === 't' ? 'v' : 't', .25, layout, target === 't' ? 'Δt =' : 'd =')];
+    return {title, data, items:[
+      ...conversions.map(([prompt, u, value],i) => step(id + '.1' + ['a','b'][i], 'Fă transformările în SI. ' + prompt,u,value,.25)),
+      second, ...third,
+      pair(id + '.4a', 'Înlocuiește datele numerice în SI.', ...operands, target === 'v' ? .4 : .35, layout,
+        ({v:'v =',t:'Δt =',d:'d ='})[target], true),
+      step(id + '.4b', 'Efectuează calculul numeric.',unit,result,target === 'v' ? .3 : .25),
+      step(id + '.5', 'Scrie rezultatul final.',unit,result,.4,{layout:'result'})
+    ]};
+  }
+
   return [
-    {title:'I · Transformări de unități', items:[
-      numeric('Transformă ' + fmt((11 + 2 * number) * 1.8) + ' km/h în m/s.', 'm/s', (11 + 2 * number) / 2, 1),
-      numeric('Transformă ' + fmt((20 + number) / 10) + ' km în m.', 'm', (20 + number) * 100, 1),
-      numeric('Transformă în secunde: ' + (1 + number % 3) + ' h ' + (10 + number) + ' min ' +
-        (5 + number) + ' s.', 's', (1 + number % 3) * 3600 + (10 + number) * 60 + 5 + number, 1)
+    {title:'I · Transformări de unități',items:[
+      step('1','Transformă ' + fmt((11 + 2 * number) * 1.8) + ' km/h în m/s.','m/s',(11 + 2 * number) / 2,.6),
+      step('2','Transformă ' + fmt((20 + number) / 10) + ' km în m.','m',(20 + number) * 100,.6),
+      step('3','Transformă în secunde: ' + (1 + number % 3) + ' h ' + (10 + number) + ' min ' +
+        (5 + number) + ' s.','s',(1 + number % 3) * 3600 + (10 + number) * 60 + 5 + number,.6)
     ]},
-    {title:'II · Distanță și interval de timp', items:[
-      numeric('Un autobuz merge pe același drum, fără să se întoarcă, de la borna km ' +
-        highwayStart + ' la borna km ' + highwayEnd + '. Ce distanță a parcurs?', 'km', highwayEnd - highwayStart, 1),
-      numeric('Un elev pornește cronometrul înainte de măsurare. Mișcarea începe la t₀ = ' +
-        clock(timeStart) + ' și se termină la t₁ = ' + clock(timeStart + duration) +
-        ' (minute:secunde). Calculează durata mișcării Δt.', 's', duration, 1)
+    {title:'II · Distanță și interval de timp',items:[
+      step('4','Un autobuz merge fără să se întoarcă de la borna km ' + start + ' la borna km ' + end +
+        '. Ce distanță parcurge?','km',end-start,.6),
+      step('5','Mișcarea începe la t₀ = ' + clock(timeStart) + ' și se termină la t₁ = ' +
+        clock(timeStart + duration) + ' (minute:secunde). Calculează durata mișcării Δt.','s',duration,.6)
     ]},
-    {title:'III · Probleme', items:[
-      numeric('Un biciclist parcurge ' + String(distanceMeters / 1000).replace('.', ',') + ' km în ' +
-        minutes + ' minute. Transformă distanța în metri.', 'm', distanceMeters, .5),
-      numeric('Pentru același biciclist, transformă durata deplasării în secunde.', 's', minutes * 60, .5),
-      numeric('Calculează viteza medie a biciclistului în m/s folosind distanța și durata din pașii anteriori.', 'm/s', speed, 1),
-      numeric('Un cărucior se mișcă uniform cu viteza de ' + travelSpeed + ' m/s și parcurge ' +
-        fmt(travelSpeed * travelSeconds) + ' m. În cât timp parcurge această distanță?', 's', travelSeconds, 1),
-      numeric('Un alergător se mișcă uniform cu viteza de ' + fmt((22 + number) / 10) +
-        ' m/s timp de ' + (14 + number) + ' s. Ce distanță parcurge?', 'm', (22 + number) * (14 + number) / 10, 1)
-    ]}
+    problem('6','6 · Calculul vitezei medii (2 p)',
+      'Un biciclist parcurge ' + decimals(distanceMeters / 1000) + ' km în ' + minutes + ' minute. Calculează viteza medie.',
+      {conversions:[['Transformă distanța în metri.','m',distanceMeters],['Transformă timpul în secunde.','s',minutes*60]],
+       target:'v',unit:'m/s',operands:[distanceMeters,minutes*60],layout:'fraction',result:speed}),
+    problem('7','7 · Calculul duratei (2 p)',
+      'Un cărucior merge uniform cu ' + decimals(travelSpeed * 3.6) + ' km/h și parcurge ' +
+        decimals(cartDistance / 1000) + ' km. Calculează durata deplasării.',
+      {conversions:[['Transformă viteza în m/s.','m/s',travelSpeed],['Transformă distanța în metri.','m',cartDistance]],
+       target:'t',unit:'s',operands:[cartDistance,travelSpeed],layout:'fraction',result:travelSeconds}),
+    problem('8','8 · Calculul distanței (2 p)',
+      'Un alergător se deplasează uniform cu ' + decimals(runnerSpeed * 3.6) + ' km/h timp de ' + runnerMinutes +
+        ' min. Calculează distanța parcursă.',
+      {conversions:[['Transformă viteza în m/s.','m/s',runnerSpeed],['Transformă timpul în secunde.','s',runnerSeconds]],
+       target:'d',unit:'m',operands:[runnerSpeed,runnerSeconds],layout:'product',result:runnerSpeed*runnerSeconds})
   ];
 }
 
@@ -122,73 +156,189 @@ function restore() {
   try { return JSON.parse(sessionStorage.getItem(storageKey)); } catch { return null; }
 }
 
+function formatValue(value) {
+  return typeof value === 'number' ? fmt(value) : value === 't' ? 'Δt' : value;
+}
+
+function readStep(item) {
+  return attempt.answers[item.id] || [];
+}
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
 function renderProblems() {
-  const groups = makeVariant(attempt.catalog);
-  items = [];
   problemNodes.replaceChildren();
-  groups.forEach(group => {
-    const section = document.createElement('section');
-    const heading = document.createElement('h2');
-    heading.textContent = group.title;
-    section.append(heading);
-    group.items.forEach(item => {
-      const index = items.push(item) - 1;
-      const field = document.createElement('fieldset');
-      const legend = document.createElement('legend');
-      legend.id = 'question-' + index;
-      legend.textContent = itemLabels[index] + '. ' + item.prompt + ' (' + fmt(item.points) + ' p)';
-      field.append(legend);
-      const input = document.createElement('input');
-      input.id = 'answer-' + index;
-      input.value = attempt.answers[index] || '';
-      input.setAttribute('aria-labelledby', legend.id);
-      input.inputMode = 'decimal';
-      input.autocomplete = 'off';
-      input.maxLength = 16;
-      const unit = document.createElement('span');
-      unit.id = 'unit-' + index;
-      unit.textContent = item.unit;
-      input.setAttribute('aria-describedby', unit.id);
-      const row = document.createElement('div');
-      row.className = 'entry';
-      row.append(input, keyButton(',', 'Introdu virgula', input), keyButton('+ / −', 'Schimbă semnul', input));
-      field.append(row, unit);
-      input.addEventListener('input', () => {
-        attempt.answers[index] = input.value;
+  const groups = makeVariant(attempt.catalog);
+  items = groups.flatMap(group => group.items);
+  for (const group of groups) {
+    const section = element('section');
+    section.append(element('h2',group.title));
+    if (group.data) section.append(element('p',group.data,'data'));
+    for (const item of group.items) section.append(renderStep(item));
+    problemNodes.append(section);
+  }
+}
+function renderStep(item) {
+  const field = element('fieldset',null,'step');
+  field.append(element('legend', item.id + ' · ' + item.prompt + ' (' + pointsText(item.points) + ' p)'));
+  const line = element('div',null,'answer-line');
+  const keys = element('div',null,'keys');
+  const saved = readStep(item);
+  let current;
+  function input(label, i, numeric) {
+    const control = element('input');
+    control.setAttribute('aria-label',label);
+    control.autocomplete = 'off';
+    control.maxLength = 36;
+    control.inputMode = numeric ? 'decimal' : 'text';
+    control.value = saved[i] || '';
+    control.addEventListener('focus', () => current = control);
+    control.addEventListener('input', () => {
+      (attempt.answers[item.id] ||= [])[i] = control.value;
+      save();
+      updateProgress();
+    });
+    current ||= control;
+    return control;
+  }
+  const pair = item.expected.length === 2;
+  const numeric = !pair || item.numeric;
+  if (item.prefix) line.append(element('span',item.prefix));
+  if (item.layout === 'fraction') {
+    const fraction = element('div',null,'fraction');
+    fraction.append(input('Numărător',0,numeric),input('Numitor',1,numeric));
+    line.append(fraction);
+  } else if (item.layout === 'product') {
+    line.append(input('Primul factor',0,numeric),element('span','×'),input('Al doilea factor',1,numeric));
+  } else {
+    line.append(input('Valoare',0,true));
+    if (item.layout === 'result') {
+      const mode = element('select');
+      mode.setAttribute('aria-label','Afișarea unității de măsură');
+      mode.add(new Option('Fără unitate', 'without'));
+      mode.add(new Option('Cu unitate', 'with'));
+      mode.value = saved[2] || 'without';
+      const unit = input('Unitatea de măsură',1,false);
+      current = line.querySelector('input');
+      unit.placeholder = 'Unitate';
+      unit.hidden = mode.value !== 'with';
+      mode.addEventListener('change', () => {
+        (attempt.answers[item.id] ||= [])[2] = mode.value;
+        unit.hidden = mode.value !== 'with';
         save();
         updateProgress();
       });
-      section.append(field);
+      line.append(mode,unit,element('span','Unitate cerută: ' + item.unit));
+    } else line.append(element('span',item.unit));
+  }
+  const buttons = !numeric ? [['Δt','Introdu Δt']] : item.layout === 'result' ? [[',','Virgulă']] :
+    [[',','Virgulă'],['+','Adunare'],['−','Scădere'],['×','Înmulțire'],['÷','Împărțire']];
+  for (const [symbol,label] of buttons) {
+    const key = element('button',symbol,'secondary');
+    key.type = 'button';
+    key.setAttribute('aria-label',label);
+    key.addEventListener('click', () => {
+      if (current.getAttribute('aria-label') === 'Unitatea de măsură') current = line.querySelector('input');
+      current.setRangeText(symbol,current.selectionStart,current.selectionEnd,'end');
+      current.dispatchEvent(new Event('input'));
+      current.focus();
     });
-    problemNodes.append(section);
-  });
-}
-
-function keyButton(text, label, input) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'secondary';
-  button.textContent = text;
-  button.setAttribute('aria-label', label);
-  button.addEventListener('click', () => {
-    if (text === ',') {
-      if (!/[.,]/.test(input.value)) {
-        const caret = Math.max(input.selectionStart, /^[+−-]/.test(input.value) ? 1 : 0);
-        input.setRangeText(',', caret, caret, 'end');
-      }
-    } else {
-      input.value = /^[−-]/.test(input.value) ? input.value.slice(1) : '−' + input.value.replace(/^\+/, '');
-    }
-    input.dispatchEvent(new Event('input'));
-    input.focus();
-  });
-  return button;
+    keys.append(key);
+  }
+  field.append(line,keys);
+  return field;
 }
 
 function updateProgress() {
-  const count = attempt.answers.filter(value => value && value.trim()).length;
-  $('progress').textContent = count + ' / ' + items.length + ' răspunsuri completate';
+  const count = items.filter(item => {
+    const values = readStep(item);
+    const length = values[2] === 'with' ? 2 : item.expected.length;
+    return Array.from({length}, (_,i) => values[i]?.trim() ||
+      (i === 1 && item.layout === 'result' && splitMeasurement(values[0] || '').unit)).every(Boolean);
+  }).length;
+  $('progress').textContent = count + ' / ' + items.length + ' pași completați';
 }
+
+function evaluateNumber(raw, allowOperations) {
+  const source = raw.replace(/\s/g,'').replace(/,/g,'.').replace(/−/g,'-').replace(/×/g,'*').replace(/÷/g,'/');
+  if (!allowOperations && !/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(source)) return NaN;
+  const tokens = source.match(/\d+(?:\.\d+)?|\.\d+|[-+*/]/g) || [];
+  if (!tokens.length || tokens.join('') !== source) return NaN;
+  let index = 0;
+  function number() {
+    const sign = tokens[index] === '-' ? -1 : 1;
+    if (tokens[index] === '-' || tokens[index] === '+') index++;
+    const token = tokens[index++];
+    return token && /^\d|^\.\d/.test(token) ? sign * Number(token) : NaN;
+  }
+  function term() {
+    let value = number();
+    while (tokens[index] === '*' || tokens[index] === '/') {
+      const op = tokens[index++];
+      const factor = number();
+      value = op === '*' ? value * factor : value / factor;
+    }
+    return value;
+  }
+  let value = term();
+  while (tokens[index] === '+' || tokens[index] === '-') {
+    const op = tokens[index++];
+    const other = term();
+    value = op === '+' ? value + other : value - other;
+  }
+  return index === tokens.length && Number.isFinite(value) ? value : NaN;
+}
+
+function splitMeasurement(raw) {
+  const match = /([a-z]+(?:\s*\/\s*[a-z]+)?)$/i.exec(raw.trim());
+  return match ? {value:raw.trim().slice(0,match.index), unit:match[0].replace(/\s/g,'')} :
+    {value:raw, unit:''};
+}
+
+function gradeStep(item) {
+  const values = readStep(item).map(value => value.trim());
+  const symbol = value => value.toLowerCase().replace(/\s/g,'').replace(/^δt$/,'t');
+  const validNumber = (raw, expected) => {
+    const allowOperations = item.layout !== 'result';
+    const parts = raw.split('=');
+    if (parts.length > (allowOperations ? 2 : 1)) return false;
+    return parts.every(part => {
+      const measurement = splitMeasurement(part);
+      return (!measurement.unit || measurement.unit === item.unit) &&
+        Math.abs(evaluateNumber(measurement.value,allowOperations) - expected) < 1e-8;
+    });
+  };
+  const correct = (raw,expected) => typeof expected === 'number' ? validNumber(raw,expected) : symbol(raw) === expected;
+  const checks = item.expected.map((expected,i) => correct(values[i] || '',expected));
+  if (item.layout === 'product' && !checks.every(Boolean)) {
+    const reversed = item.expected.map((expected,i) => correct(values[1-i] || '',expected));
+    if (reversed.filter(Boolean).length > checks.filter(Boolean).length) checks.splice(0,2,...reversed.reverse());
+  }
+  const partLabels = item.layout === 'fraction' ? ['Numărător','Numitor'] :
+    item.layout === 'product' ? ['Primul factor','Al doilea factor'] : ['Valoare'];
+  if (item.layout === 'result' && values[2] === 'with') {
+    partLabels.push('Unitate');
+    const inlineUnit = splitMeasurement(values[0] || '').unit;
+    const separateUnit = (values[1] || '').replace(/\s/g,'');
+    checks.push((separateUnit || inlineUnit) === item.unit);
+    if (!values[1] && inlineUnit) values[1] = inlineUnit;
+  }
+  const sign = item.layout === 'fraction' ? ' / ' : ' × ';
+  const prefix = item.prefix ? item.prefix + ' ' : '';
+  const response = item.expected.length === 2 ? prefix + [values[0] || '—',values[1] || '—'].join(sign) :
+    (values[0] || '—') + (values[2] === 'with' && values[1] !== splitMeasurement(values[0] || '').unit ? ' ' + (values[1] || '—') : '');
+  const solution = prefix + item.expected.map(formatValue).join(sign) + (item.unit ? ' ' + item.unit : '');
+  const correctCount = checks.filter(Boolean).length;
+  const maximum = Math.round(item.points*100);
+  const earned = correctCount === checks.length ? maximum : Math.floor(maximum * correctCount / checks.length);
+  const feedback = checks.every(Boolean) ? 'Corect' : checks.flatMap((ok,i) =>
+    ok ? [] : [partLabels[i] + (values[i] ? ' incorect(ă)' : ' necompletat(ă)')]).join(' · ');
+  return {response,solution,feedback,earned,maximum,correct:checks.every(Boolean)};
+}
+
 function candidate() {
   return attempt.student + ' · ' + attempt.className + ' · Varianta ' + attempt.catalog;
 }
@@ -213,7 +363,7 @@ $('identify').addEventListener('submit', event => {
     $('setup-message').textContent = 'Completează numele, clasa și un număr de catalog între 1 și 31.';
     return;
   }
-  attempt = {student,className,catalog,answers:Array(10).fill('')};
+  attempt = {student,className,catalog,answers:{}};
   save();
   begin();
 });
@@ -260,23 +410,21 @@ function finish(reason) {
 function showReport() {
   $('bar').hidden = $('work').hidden = true;
   if ($('submit-check').open) $('submit-check').close();
-  let grade = 1;
+  let grade = 100;
   const rows = $('report-rows');
   rows.replaceChildren();
-  items.forEach((item, index) => {
-    const raw = attempt.answers[index] || '';
-    const normalized = raw.trim().replace(',', '.').replace('−', '-');
-    const correct = /^[+-]?(?:\d+(?:\.\d{0,1})?|\.\d{1})$/.test(normalized) &&
-      Math.abs(Number(normalized) - item.expected) < 1e-8;
-    if (correct) grade += item.points;
+  for (const item of items) {
+    const result = gradeStep(item);
+    grade += result.earned;
     const row = rows.insertRow();
-    const key = fmt(item.expected) + ' ' + item.unit;
-    for (const cell of [itemLabels[index] + '. ' + item.prompt, raw || '—', key, fmt(correct ? item.points : 0) + ' / ' + fmt(item.points)]) {
+    row.dataset.correct = String(result.correct);
+    for (const cell of [item.id + '. ' + item.prompt, result.response, result.solution, result.feedback,
+      pointsText(result.earned / 100) + ' / ' + pointsText(result.maximum / 100)]) {
       row.insertCell().textContent = cell;
     }
-  });
+  }
   $('report-student').textContent = candidate();
-  $('score').textContent = 'Nota: ' + fmt(grade) + ' / 10 (include 1 p din oficiu).';
+  $('score').textContent = 'Nota: ' + pointsText(grade / 100) + ' / 10 (include 1 p din oficiu).';
   $('report-status').textContent = attempt.reason;
   $('report').hidden = false;
   $('report').querySelector('h2').focus();

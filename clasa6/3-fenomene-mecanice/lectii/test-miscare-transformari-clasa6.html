@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test · Mișcare și unități de măsură · Clasa a VI-a</title>
+<style>
+:root{color-scheme:light;--ink:#172e43;--accent:#0b6861;--line:#cbdde5;--paper:#fff;--muted:#415d70}
+*{box-sizing:border-box}body{margin:0;background:#eff5f7;color:var(--ink);font:1rem/1.6 system-ui,sans-serif}
+main{width:min(100% - 1.5rem,1040px);margin:1rem auto 3rem}header,section,.bar{border-radius:1rem;padding:clamp(1rem,3vw,2rem);margin-bottom:1rem}
+header{background:#12354c;color:white}header p{margin:0}h1{font-size:clamp(1.7rem,5vw,3rem);line-height:1.13;margin:.25rem 0}h2,h3{line-height:1.25;margin-top:0}
+section,.bar{background:var(--paper);border:1px solid var(--line)}label{display:block;font-weight:600}
+input,select,button{font:inherit}input,select{width:100%;min-width:0;padding:.6rem;border:1px solid #7994a5;border-radius:.45rem;background:white;color:var(--ink)}
+button{min-height:44px;background:var(--accent);border:0;border-radius:.5rem;color:white;padding:.55rem .85rem;font-weight:650;cursor:pointer}
+button.secondary{color:#124442;background:#e3f0ef}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a34a08;outline-offset:2px}
+[hidden]{display:none!important}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:1rem}
+.formula,.data{background:#edf6fb;border-left:4px solid #4290a1;padding:.7rem 1rem;margin:.75rem 0}
+fieldset{min-width:0;border:1px solid var(--line);border-radius:.7rem;padding:.85rem;margin:.85rem 0}
+legend{font-weight:700;padding:0 .35rem;max-width:100%}.entry{display:grid;grid-template-columns:minmax(0,9rem) auto auto;gap:.45rem;justify-content:start;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}.bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.65rem 1rem}
+
+
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:.45rem;border-bottom:1px solid var(--line)}th{background:#edf6fb}
+dialog{max-width:min(90vw,32rem);border:1px solid var(--line);border-radius:.8rem;padding:1.2rem;color:var(--ink)}dialog::backdrop{background:#12354cbb}.muted{color:var(--muted)}
+@media print{body{background:white}main{width:100%;margin:0}header,#setup,#work,#bar,#report button{display:none!important}#report{border:0;padding:0}tr{break-inside:avoid}thead{display:table-header-group}}
+</style>
+</head>
+<body>
+<main>
+<header><p>Fizică · Clasa a VI-a</p><h1>Mișcare și unități de măsură</h1><p>Test de evaluare</p></header>
+<section id="setup">
+<h2>Datele elevului</h2>
+<form id="identify">
+<div class="grid">
+<label>Numele și prenumele<input name="student" required maxlength="100" autocomplete="name"></label>
+<label>Clasa<input name="className" required maxlength="20" placeholder="VI A"></label>
+<label>Numărul din catalog<input name="catalog" type="number" min="1" max="31" step="1" required></label>
+</div>
+<p><strong>Avertisment.</strong> Copierea, decuparea și lipirea sunt blocate în timpul testului. Dacă schimbi fila sau părăsești fereastra, vei vedea un avertisment și vei putea continua.</p>
+<button type="submit">Începe testul</button>
+<p id="setup-message" role="status"></p>
+</form>
+</section>
+<div id="bar" class="bar" hidden><span id="candidate"></span><span id="progress"></span><span id="integrity-warning" role="status"></span></div>
+<form id="work" hidden>
+<section>
+<h2>Subiecte</h2>
+<p>Scrie calculele în caiet. În casete introdu doar valorile numerice, în unitățile indicate. Poți folosi virgula pentru zecimale. Se acordă <strong>1 punct din oficiu</strong>.</p>
+</section>
+<div id="problems"></div>
+<section><button type="submit">Predă testul</button></section>
+</form>
+<section id="report" hidden>
+<h2 tabindex="-1">Rezultatul testului</h2>
+<p id="report-student"></p><p id="score"></p><p id="report-status"></p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Item</th><th scope="col">Răspunsul elevului</th><th scope="col">Răspuns corect</th><th scope="col">Puncte</th></tr></thead><tbody id="report-rows"></tbody></table></div>
+<p><button id="print" type="button">Tipărește / Salvează PDF</button></p>
+</section>
+
+<dialog id="submit-check" aria-labelledby="submit-title">
+<h2 id="submit-title">Predai testul?</h2>
+<p>Răspunsurile vor fi evaluate.</p>
+<div class="row"><button id="submit-cancel" class="secondary" type="button" autofocus>Continuă lucrul</button><button id="submit-confirm" type="button">Confirmă predarea</button></div>
+</dialog>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const fmt = value => new Intl.NumberFormat('ro-RO', {maximumFractionDigits:1, useGrouping:false}).format(value);
+const storageKey = 'test-miscare-clasa6-v1';
+const problemNodes = $('problems');
+const itemLabels = ['1','2','3','4','5','6a','6b','6c','7','8'];
+let attempt;
+let items = [];
+let outside = false;
+let resumeRequired = false;
+
+function makeVariant(number) {
+  const numeric = (prompt, unit, expected, points) => ({prompt, unit, expected, points});
+  const highwayStart = 20 + 2 * number;
+  const highwayEnd = highwayStart + 7 + number;
+  const timeStart = 12 * 60 + number;
+  const duration = 45 + 3 * number;
+  const minutes = 5 * (1 + number % 4);
+  const speedTenths = 21 + (number - 1) + Math.floor((number - 1) / 9);
+  const speed = speedTenths / 10;
+  const distanceMeters = speedTenths * minutes * 6;
+  const travelSpeed = 4 + number % 9;
+  const travelSeconds = (71 + 2 * number) / 10;
+  const clock = seconds => [Math.floor(seconds / 60), seconds % 60].map(value => String(value).padStart(2, '0')).join(':');
+  return [
+    {title:'I · Transformări de unități', items:[
+      numeric('Transformă ' + fmt((11 + 2 * number) * 1.8) + ' km/h în m/s.', 'm/s', (11 + 2 * number) / 2, 1),
+      numeric('Transformă ' + fmt((20 + number) / 10) + ' km în m.', 'm', (20 + number) * 100, 1),
+      numeric('Transformă în secunde: ' + (1 + number % 3) + ' h ' + (10 + number) + ' min ' +
+        (5 + number) + ' s.', 's', (1 + number % 3) * 3600 + (10 + number) * 60 + 5 + number, 1)
+    ]},
+    {title:'II · Distanță și interval de timp', items:[
+      numeric('Un autobuz merge pe același drum, fără să se întoarcă, de la borna km ' +
+        highwayStart + ' la borna km ' + highwayEnd + '. Ce distanță a parcurs?', 'km', highwayEnd - highwayStart, 1),
+      numeric('Un elev pornește cronometrul înainte de măsurare. Mișcarea începe la t₀ = ' +
+        clock(timeStart) + ' și se termină la t₁ = ' + clock(timeStart + duration) +
+        ' (minute:secunde). Calculează durata mișcării Δt.', 's', duration, 1)
+    ]},
+    {title:'III · Probleme', items:[
+      numeric('Un biciclist parcurge ' + String(distanceMeters / 1000).replace('.', ',') + ' km în ' +
+        minutes + ' minute. Transformă distanța în metri.', 'm', distanceMeters, .5),
+      numeric('Pentru același biciclist, transformă durata deplasării în secunde.', 's', minutes * 60, .5),
+      numeric('Calculează viteza medie a biciclistului în m/s folosind distanța și durata din pașii anteriori.', 'm/s', speed, 1),
+      numeric('Un cărucior se mișcă uniform cu viteza de ' + travelSpeed + ' m/s și parcurge ' +
+        fmt(travelSpeed * travelSeconds) + ' m. În cât timp parcurge această distanță?', 's', travelSeconds, 1),
+      numeric('Un alergător se mișcă uniform cu viteza de ' + fmt((22 + number) / 10) +
+        ' m/s timp de ' + (14 + number) + ' s. Ce distanță parcurge?', 'm', (22 + number) * (14 + number) / 10, 1)
+    ]}
+  ];
+}
+
+function save() {
+  try { sessionStorage.setItem(storageKey, JSON.stringify(attempt)); } catch {}
+}
+function restore() {
+  try { return JSON.parse(sessionStorage.getItem(storageKey)); } catch { return null; }
+}
+
+function renderProblems() {
+  const groups = makeVariant(attempt.catalog);
+  items = [];
+  problemNodes.replaceChildren();
+  groups.forEach(group => {
+    const section = document.createElement('section');
+    const heading = document.createElement('h2');
+    heading.textContent = group.title;
+    section.append(heading);
+    group.items.forEach(item => {
+      const index = items.push(item) - 1;
+      const field = document.createElement('fieldset');
+      const legend = document.createElement('legend');
+      legend.id = 'question-' + index;
+      legend.textContent = itemLabels[index] + '. ' + item.prompt + ' (' + fmt(item.points) + ' p)';
+      field.append(legend);
+      const input = document.createElement('input');
+      input.id = 'answer-' + index;
+      input.value = attempt.answers[index] || '';
+      input.setAttribute('aria-labelledby', legend.id);
+      input.inputMode = 'decimal';
+      input.autocomplete = 'off';
+      input.maxLength = 16;
+      const unit = document.createElement('span');
+      unit.id = 'unit-' + index;
+      unit.textContent = item.unit;
+      input.setAttribute('aria-describedby', unit.id);
+      const row = document.createElement('div');
+      row.className = 'entry';
+      row.append(input, keyButton(',', 'Introdu virgula', input), keyButton('+ / −', 'Schimbă semnul', input));
+      field.append(row, unit);
+      input.addEventListener('input', () => {
+        attempt.answers[index] = input.value;
+        save();
+        updateProgress();
+      });
+      section.append(field);
+    });
+    problemNodes.append(section);
+  });
+}
+
+function keyButton(text, label, input) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'secondary';
+  button.textContent = text;
+  button.setAttribute('aria-label', label);
+  button.addEventListener('click', () => {
+    if (text === ',') {
+      if (!/[.,]/.test(input.value)) {
+        const caret = Math.max(input.selectionStart, /^[+−-]/.test(input.value) ? 1 : 0);
+        input.setRangeText(',', caret, caret, 'end');
+      }
+    } else {
+      input.value = /^[−-]/.test(input.value) ? input.value.slice(1) : '−' + input.value.replace(/^\+/, '');
+    }
+    input.dispatchEvent(new Event('input'));
+    input.focus();
+  });
+  return button;
+}
+
+function updateProgress() {
+  const count = attempt.answers.filter(value => value && value.trim()).length;
+  $('progress').textContent = count + ' / ' + items.length + ' răspunsuri completate';
+}
+function candidate() {
+  return attempt.student + ' · ' + attempt.className + ' · Varianta ' + attempt.catalog;
+}
+function begin() {
+  $('setup').hidden = true;
+  $('candidate').textContent = candidate();
+  renderProblems();
+  if (attempt.reason) {
+    showReport();
+    return;
+  }
+  $('bar').hidden = $('work').hidden = false;
+  updateProgress();
+}
+$('identify').addEventListener('submit', event => {
+  event.preventDefault();
+  const data = new FormData(event.currentTarget);
+  const student = data.get('student').trim();
+  const className = data.get('className').trim();
+  const catalog = Number(data.get('catalog'));
+  if (!student || !className || !Number.isInteger(catalog) || catalog < 1 || catalog > 31) {
+    $('setup-message').textContent = 'Completează numele, clasa și un număr de catalog între 1 și 31.';
+    return;
+  }
+  attempt = {student,className,catalog,answers:Array(10).fill('')};
+  save();
+  begin();
+});
+
+function activeIntegrity() {
+  return Boolean(attempt && !attempt.reason);
+}
+for (const kind of ['copy', 'cut', 'paste', 'drop']) {
+  document.addEventListener(kind, event => {
+    if (activeIntegrity()) event.preventDefault();
+  });
+}
+function leave() {
+  if (!activeIntegrity() || outside) return;
+  outside = true;
+  resumeRequired = true;
+  $('integrity-warning').textContent = '';
+}
+function returnToTest() {
+  if (!activeIntegrity() || document.hidden) return;
+  outside = false;
+  if (resumeRequired) {
+    resumeRequired = false;
+    $('integrity-warning').textContent = 'Ai părăsit fereastra testului. Poți continua lucrul.';
+  }
+}
+document.addEventListener('visibilitychange', () => document.hidden ? leave() : returnToTest());
+window.addEventListener('blur', leave);
+window.addEventListener('focus', returnToTest);
+$('work').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!$('submit-check').open) $('submit-check').showModal();
+});
+$('submit-cancel').addEventListener('click', () => $('submit-check').close());
+$('submit-confirm').addEventListener('click', () => {
+  finish('Test predat de elev.');
+});
+function finish(reason) {
+  if (attempt.reason) return;
+  attempt.reason = reason;
+  save();
+  showReport();
+}
+function showReport() {
+  $('bar').hidden = $('work').hidden = true;
+  if ($('submit-check').open) $('submit-check').close();
+  let grade = 1;
+  const rows = $('report-rows');
+  rows.replaceChildren();
+  items.forEach((item, index) => {
+    const raw = attempt.answers[index] || '';
+    const normalized = raw.trim().replace(',', '.').replace('−', '-');
+    const correct = /^[+-]?(?:\d+(?:\.\d{0,1})?|\.\d{1})$/.test(normalized) &&
+      Math.abs(Number(normalized) - item.expected) < 1e-8;
+    if (correct) grade += item.points;
+    const row = rows.insertRow();
+    const key = fmt(item.expected) + ' ' + item.unit;
+    for (const cell of [itemLabels[index] + '. ' + item.prompt, raw || '—', key, fmt(correct ? item.points : 0) + ' / ' + fmt(item.points)]) {
+      row.insertCell().textContent = cell;
+    }
+  });
+  $('report-student').textContent = candidate();
+  $('score').textContent = 'Nota: ' + fmt(grade) + ' / 10 (include 1 p din oficiu).';
+  $('report-status').textContent = attempt.reason;
+  $('report').hidden = false;
+  $('report').querySelector('h2').focus();
+}
+$('print').addEventListener('click', () => window.print());
+
+attempt = restore();
+if (attempt) begin();
+</script>
+</body>
+</html>

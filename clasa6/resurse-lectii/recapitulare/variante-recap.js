@@ -22,11 +22,11 @@ case 2:tasks=[
  'Un paralelipiped are dimensiunile '+(10+n)+' cm, '+a+' cm, '+b+' cm. Calculează volumul în cm³ și m³.'];break;
 case 3:tasks=[
  'Un biciclist parcurge '+(120*a)+' m în '+(20*a)+' s, apoi '+(60*b)+' m în '+(20*b)+' s. Calculează viteza medie în m/s și în km/h, rotunjind la două zecimale.',
- 'Un mobil în MRU are x₀ = '+(n+2)+' m, v = '+b+' m/s și t₀ = 0 s. Determină poziția după '+a+' s și trasează graficul x(t).',
- 'Un mobil frânează de la '+(5*b+a)+' m/s la '+a+' m/s în '+b+' s. Calculează accelerația medie pe axa pozitivă și interpretează semnul.',
+ 'Un mobil în MRU are x₀ = '+(n+2)+' m, v = '+b+' m/s spre gradații mai mari și t₀ = 0 s. Determină poziția după '+a+' s și trasează graficul x(t).',
+ 'Un mobil frânează de la '+(5*b+a)+' m/s la '+a+' m/s în '+b+' s. Calculează valoarea accelerației medii și explică dacă viteza crește sau scade.',
  'Un corp are masa '+(100*a*b)+' g și volumul '+(100*b)+' cm³. Calculează densitatea în SI.',
  'Un vas plin are masa '+(500+50*n)+' g, iar gol '+(200+10*n)+' g. Calculează masa lichidului în kg și greutatea sa cu g = 10 N/kg.',
- 'Un resort cu k = '+(50*b)+' N/m se alungește cu '+(2*a)+' cm în domeniul elastic. Calculează modulul forței elastice.'];break;
+ 'Un resort cu k = '+(50*b)+' N/m se alungește cu '+(2*a)+' cm în domeniul elastic. Calculează valoarea forței elastice.'];break;
 case 4:tasks=[
  'Un termometru indică '+(n-10)+' °C. Calculează temperatura în K (273,15) și în °F.',
  'Două mase egale de apă au inițial '+(10+2*i)+' °C și '+(40+2*j)+' °C. Află temperatura de echilibru, presupunând pierderi neglijabile și fără schimbare de stare.',
@@ -44,8 +44,8 @@ case 5:tasks=[
 case 6:tasks=[
  'Clasifică exemplul '+['sticlă transparentă','carton gros','sticlă mată','folie transparentă'][j]+' după transmiterea luminii. Precizează diferența sursă–corp luminat.',
  'Cu viteza aproximativă c = 300 000 km/s, calculează timpul necesar luminii pentru a parcurge '+(30000*n)+' km în vid și distanța parcursă în '+b+' s.',
- 'Sursă punctiformă, obiect/ecran paralele: h = '+a+' cm, x₁ = '+(10*b)+' cm, x₂ = '+(20*b)+' cm. Determină înălțimea umbrei și factorul de mărire.',
- 'Desenează alinierea pentru eclipsa de '+(j%2?'Lună':'Soare')+'. Precizează corpul din mijloc și explicația diferenței totală–parțială.',
+ 'Sursă punctiformă, obiect/ecran paralele: h = '+a+' cm, distanța sursă–obiect x₁ = '+(10*b)+' cm, distanța obiect–ecran x₂ = '+(20*b)+' cm. Determină înălțimea umbrei și factorul de mărire.',
+ 'Desenează formarea umbrei și penumbrei unui obiect opac iluminat de o sursă întinsă. Explică de ce în penumbră ajunge lumina numai dintr-o parte a sursei.',
  'O rază formează '+(15+2*n)+'° cu normala la oglindă. Calculează unghiul de reflexie și unghiul cu suprafața.',
  'Un obiect se află la '+(10+n)+' cm de oglinda plană. Află distanța obiect–imagine în SI. Explică în ce sens se modifică direcția razei oblice când trece din aer în apă.'];break;
 case 7:tasks=[
@@ -54,7 +54,7 @@ case 7:tasks=[
  'Măsurări: o probă are capetele la '+a+' cm și '+(a+20+n)+' cm. Află lungimea în SI. Un cilindru gradat indică inițial '+(30+n)+' mL și apoi '+(30+n+5*b)+' mL după scufundarea completă a probei. Află volumul în SI.',
  'Un pendul efectuează '+(8+b)+' oscilații complete în '+ro((8+b)*(0.8+a/10))+' s. Află perioada. Lungimile măsurate repetat sunt '+(30+n-b)+', '+(30+n)+', '+(30+n+b)+' cm. Calculează media și eroarea absolută medie, la două zecimale.',
  'Mecanică: un mobil parcurge '+(60*a)+' m în '+(10*a)+' s, apoi '+(30*b)+' m în '+(10*b)+' s. Calculează viteza medie în m/s și în km/h, la două zecimale.',
- 'Un corp de '+(150*a*b)+' g are volumul '+(100*b)+' cm³. Calculează densitatea în SI și greutatea la g = 10 N/kg. Un resort cu k = '+(50*b)+' N/m se alungește cu '+(2*a)+' cm în domeniul elastic. Află modulul forței elastice.',
+ 'Un corp de '+(150*a*b)+' g are volumul '+(100*b)+' cm³. Calculează densitatea în SI și greutatea la g = 10 N/kg. Un resort cu k = '+(50*b)+' N/m se alungește cu '+(2*a)+' cm în domeniul elastic. Află valoarea forței elastice.',
  'Fenomene termice: transformă '+(n-8)+' °C în K (adună 273,15). Două mase egale de apă la '+(12+2*i)+' °C și '+(42+2*j)+' °C ajung la echilibru, fără pierderi și fără schimbare de stare. Află temperatura finală.',
  'Într-un grafic idealizat, topirea gheții pure la presiune normală începe la '+a+' min și se termină la '+(a+b)+' min. Determină durata în SI și explică de ce temperatura rămâne constantă. Numește mecanismul dominant în situația: '+['lingură metalică încălzită','aer cald care se ridică','energie solară prin vid','apă care circulă într-un vas încălzit'][j]+'.',
  'Electricitate și magnetism: un corp neutru cedează '+(n+3)+' electroni. Care este sarcina sa finală în unități de sarcină elementară e? Doi magneți au alăturate capetele '+['N–N','N–S','S–N','S–S'][j]+'. Descrie interacțiunea.',

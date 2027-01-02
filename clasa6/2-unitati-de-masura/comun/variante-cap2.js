@@ -35,12 +35,12 @@ case 4:tasks=[
  `Un pendul are perioada ${ro((10+i)/10)} s și execută ${10+n} oscilații. Calculează durata totală.`,
  `O activitate durează 1 h, ${5+j} min și ${n} s. Determină durata în SI.`];break;
 case 5:{const ref=20+5*n,err=j+1,sgn=i%2?-1:1;tasks=[
- `Lungimea de referință este ${ref} cm, iar citirea este ${ref+sgn*err} cm. Calculează eroarea cu semn și modulul ei, în SI.`,
- `Volumul de referință este ${50+10*j} mL, iar citirea este ${50+10*j+err} mL. Calculează modulul erorii în SI.`,
+ `Lungimea de referință este ${ref} cm, iar citirea este ${ref+sgn*err} cm. Calculează eroarea absolută în cm și apoi în SI.`,
+ `Volumul de referință este ${50+10*j} mL, iar citirea este ${50+10*j+err} mL. Calculează eroarea absolută în SI.`,
  `Durata de referință este ${10*(j+1)} s, iar durata măsurată este ${11*(j+1)} s. Calculează eroarea relativă în procente.`,
  `Aria de referință este ${100+100*j} cm², iar citirea este ${(100+100*j)-(j+1)*(i+1)} cm². Calculează eroarea relativă în procente.`,
  `O riglă indică mereu cu ${err} mm mai mult. Citirea este ${70+n+err} mm. Corectează rezultatul în SI și identifică tipul erorii.`,
- `Un elev notează ${20+n} cm în loc de ${21+n} cm, deși a citit corect. Identifică tipul erorii de transcriere și calculează modulul diferenței în SI.`];break;}
+ `Un elev notează ${20+n} cm în loc de ${21+n} cm, deși a citit corect. Identifică tipul erorii de transcriere și calculează diferența dintre valorile date (mai mare minus mai mic) în SI.`];break;}
 case 6:{const m=10+n,a=(j+1)/10,b=3*a;tasks=[
  `Citiri ale lungimii: ${ro(m-b)} cm; ${m} cm; ${ro(m+b)} cm. Calculează media în SI.`,
  `Pentru citirile ${ro(m-b)} cm; ${m} cm; ${ro(m+b)} cm, calculează abaterile absolute față de medie, în cm.`,

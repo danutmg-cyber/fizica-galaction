@@ -44,17 +44,17 @@ case 4:tasks=[
  `Un elev parcurge ${2*(10+n)} m în ${10+n} s, apoi ${4*(10+n)} m în încă ${10+n} s și așteaptă ${10+n} s. Viteza medie pe tot intervalul?`];break;
 case 5:tasks=[
  `În MRU, v = ${a} m/s și Δt = ${10+n} s. Calculează distanța.`,
- `Un mobil are x₀ = ${n} m la t₀ = 0 s, v = ${b} m/s în sens pozitiv. Calculează poziția la ${a} s.`,
- `Un mobil pornește din x₀ = ${50+n} m la t₀ = 0 s, cu v = −${b} m/s. Calculează poziția la ${a} s.`,
+ `Un biciclist parcurge ${a*b*60} m în ${a} min. Calculează viteza în m/s.`,
+ `Un mobil merge de la gradația ${50+n} m la gradația ${50+n-a*b} m, fără întoarcere. Calculează distanța.`,
  `Graficul x(t) trece prin punctele (0 s; ${n} m) și (${a} s; ${n+a*b} m). Calculează viteza constantă.`,
  `Un mobil parcurge ${a*(15+n)} m cu viteza constantă ${a} m/s. Calculează durata.`,
- `Construiește tabelul și graficul x(t) pentru x₀ = ${n} m, v = ${b} m/s, t₀ = 0 s, la momentele 0, 1, 2, 3 s. Precizează forma graficului.`];break;
+ `Construiește tabelul și graficul x(t) pentru x₀ = ${n} m, v = ${b} m/s, spre gradații mai mari, t₀ = 0 s, la momentele 0, 1, 2, 3 s. Precizează forma graficului.`];break;
 case 6:tasks=[
  `Un mobil pornește din repaus și atinge ${a*b} m/s în ${b} s. Calculează accelerația medie.`,
  `Un mobil are viteza inițială ${a} m/s și finală ${a+b*(2+i)} m/s după ${b} s. Calculează accelerația medie.`,
- `Un mobil frânează de la ${a*b} m/s până la repaus în ${a} s. Calculează accelerația cu semn.`,
- `Viteza scade de la ${ro(3.6*(a+2*b))} km/h la ${ro(3.6*a)} km/h în ${b} s. Calculează accelerația în SI.`,
- `Accelerația medie este ${b} m/s², viteza inițială ${a} m/s și durata ${5+n} s. Calculează viteza finală.`,
+ `Un mobil frânează de la ${a*b} m/s până la repaus în ${a} s. Calculează valoarea accelerației medii la frânare.`,
+ `Viteza scade de la ${ro(3.6*(a+2*b))} km/h la ${ro(3.6*a)} km/h în ${b} s. Calculează valoarea accelerației medii la frânare, în SI.`,
+ `Viteza crește. Accelerația medie are valoarea ${b} m/s², viteza inițială ${a} m/s și durata ${5+n} s. Calculează viteza finală.`,
  `O viteză crește cu ${a*b} m/s, la accelerația medie ${a} m/s². Calculează durata și precizează tipul mișcării după variația valorii vitezei.`];break;
 case 7:tasks=[
  `Un ${vehicles[i]} frânează. Explică ce se întâmplă cu ${inertia[j]} nefixat, în raport cu vehiculul.`,
@@ -100,8 +100,8 @@ case 12:tasks=[
  `O săgeată orientată vertical în jos reprezintă o forță asupra unui ${objects[i]}. Precizează direcția, sensul, punctul de aplicare și unitatea SI.`];break;
 case 13:tasks=[
  `Un resort cu k = ${50*b} N/m se alungește cu ${a} cm. Calculează forța elastică.`,
- `Un resort cu k = ${100*b} N/m este comprimat cu ${a} cm. Calculează modulul forței elastice.`,
- `Forța elastică are modulul ${a*b} N, iar alungirea este ${a} cm. Determină constanta în SI.`,
+ `Un resort cu k = ${100*b} N/m este comprimat cu ${a} cm. Calculează valoarea forței elastice.`,
+ `Forța elastică are valoarea ${a*b} N, iar alungirea este ${a} cm. Determină constanta în SI.`,
  `La F = ${a*b} N și k = ${100*b} N/m, calculează alungirea în m.`,
  `Un resort are lungimea inițială ${10+n} cm și finală ${10+n+a} cm, k = ${50*b} N/m. Calculează alungirea în SI și forța elastică.`,
  `O cutie alunecă spre ${i%2?'stânga':'dreapta'} pe masă fixă. Desenează greutatea și frecarea la alunecare, precizând direcțiile și sensurile.`];break;

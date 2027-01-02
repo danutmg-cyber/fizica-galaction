@@ -53,28 +53,28 @@ function generate(test,n,className='VI A'){
  N('Se numără '+(10+b)+' oscilații complete în '+((10+b)*a)+' s. Perioada medie?',a,'s','T = durata totală / numărul oscilațiilor.');
  N('Seria de măsurări (cm): '+(20+seed-b)+', '+(20+seed)+', '+(20+seed+b)+'. Media?',20+seed,'cm','Adunăm cele trei valori și împărțim la 3.');
  N('Seria (cm): '+(30+seed-2*b)+', '+(30+seed)+', '+(30+seed)+', '+(30+seed+2*b)+'. Eroarea absolută medie față de media seriei?',b,'cm','Media este valoarea centrală; suma abaterilor este 4×b, împărțim la 4.');
- N('O valoare de referință este 100 cm, iar măsurarea '+(100-a)+' cm. Eroarea relativă în modul, procentual?',a,'%','Diferența absolută împărțită la referință, apoi ×100%.');
+ N('O valoare de referință este 100 cm, iar măsurarea '+(100-a)+' cm. Eroarea relativă procentuală?',a,'%','Diferența absolută împărțită la referință, apoi ×100%.');
  N('Un paralelipiped are '+(10+seed)+' cm × '+a+' cm × '+b+' cm. Volumul în SI?',(10+seed)*a*b/1e6,'m³','Produsul dimensiunilor în cm³, apoi împărțim la 1 000 000.');
  break;
  case 3:
  C('Pasagerul așezat într-un autobuz aflat în mers este în repaus față de:',['scaunul autobuzului','stația de pe stradă','un copac fix'],0,'Poziția față de scaun este constantă.');
  C('Traiectoria unui mobil este:',['linia descrisă de mobil în timpul mișcării','unitatea de măsură a vitezei','masa mobilului'],0,'Traiectoria descrie drumul geometric.');
  C('La frânare, corpul pasagerului tinde să continue mișcarea din cauza:',['inerției','refracției','densității'],0,'Inerția tinde să păstreze starea de mișcare.');
- C('Ce instrument măsoară modulul unei forțe?',['dinamometrul','balanța','termometrul'],0,'Dinamometrul măsoară forța în N.');
+ C('Ce instrument măsoară valoarea unei forțe?',['dinamometrul','balanța','termometrul'],0,'Dinamometrul măsoară forța în N.');
  C('Forța elastică a unui resort întins, în modelul elastic, tinde să:',['readucă resortul în starea nedeformată','îl deformeze și mai mult obligatoriu','modifice masa resortului'],0,'Forța elastică este orientată spre starea nedeformată.');
  C('Masa unui corp pe Lună față de masa sa pe Pământ este:',['aceeași','mai mică','mai mare'],0,'Masa nu se schimbă prin mutarea corpului; greutatea depinde de g.');
  N('Un mobil merge '+(40+4*seed)+' m înainte, apoi '+(10*b)+' m înapoi. Distanța totală?',40+4*seed+10*b,'m','Adunăm lungimile traseelor, indiferent de sens.');
  N('Transformă '+ro(3.6*a)+' km/h în m/s.',a,'m/s','Împărțim la 3,6.');
  N('Un mobil parcurge '+(60*a*b)+' m în '+(60*b)+' s. Viteza medie?',a,'m/s','Drum împărțit la durată.');
- N('Mobil în MRU: x₀ = '+seed+' m, v = '+b+' m/s, t₀ = 0 s. Poziția la t = '+a+' s?',seed+a*b,'m','x = x₀ + v·t.');
+ N('Un mobil în MRU merge de la gradația '+(seed+a*b)+' m la gradația '+seed+' m, fără întoarcere. Distanța parcursă?',a*b,'m','Scădem gradația mai mică din gradația mai mare.');
  N('Tabel MRU: la t = 2 s, x = '+(a+2*b)+' m; la t = 6 s, x = '+(a+6*b)+' m. Viteza?',b,'m/s','Diferența pozițiilor împărțită la diferența timpilor.');
- N('Mobilul frânează de la '+(a+3*b)+' m/s la '+a+' m/s în '+b+' s, pe axa pozitivă. Accelerația medie?',-3,'m/s²','(v final − v inițial)/durată.');
+ N('Mobilul frânează de la '+(a+3*b)+' m/s la '+a+' m/s în '+b+' s. Valoarea accelerației medii la frânare?',3,'m/s²','(viteza mai mare − viteza mai mică)/durată.');
  N('Un vas plin are '+(500+50*seed)+' g, iar gol '+(200+10*seed)+' g. Masa conținutului în SI?',(300+40*seed)/1000,'kg','Scădem masa vasului gol, convertim în kg.');
  N('Un corp are masa '+(100*a*b)+' g și volumul '+(100*b)+' cm³. Densitatea în SI?',1000*a,'kg/m³','Raport masă/volum în g/cm³, apoi ×1000.');
  N('ρ = '+(100*a)+' kg/m³, V = '+ro(b/1000)+' m³. Masa?',a*b/10,'kg','m = ρV.');
  N('Masa unui corp este '+ro(a/2)+' kg; g = 10 N/kg. Greutatea?',5*a,'N','G = m·g.');
  N('Dinamometrul are '+(5*b)+' intervale între 0 și '+b+' N. Valoarea diviziunii?',.2,'N','Domeniul împărțit la numărul de intervale.');
- N('Resort cu k = '+(50*b)+' N/m, alungit cu '+(2*a)+' cm în domeniul elastic. Modulul forței elastice?',a*b,'N','F = k·Δl, convertim cm în m.');
+ N('Resort cu k = '+(50*b)+' N/m, alungit cu '+(2*a)+' cm în domeniul elastic. Valoarea forței elastice?',a*b,'N','F = k·Δl, convertim cm în m.');
  break;
  case 4:
  C('La contact termic dintre corpuri de temperaturi diferite, energia se transferă spontan:',['de la mai cald la mai rece','de la mai rece la mai cald','numai în vid'],0,'Transferul spontan are loc spre corpul mai rece.');
@@ -87,7 +87,7 @@ function generate(test,n,className='VI A'){
  N('Transformă '+ro(273.15+10+seed)+' K în °C, folosind 273,15.',10+seed,'°C','Scădem 273,15.');
  N('Transformă '+(5*a)+' °C în °F.',9*a+32,'°F','t(°F) = 1,8·t(°C)+32.');
  N('Temperatura crește de la '+(-b)+' °C la '+(10+a)+' °C. Variația în K?',10+a+b,'K','Diferența temperaturilor în K are aceeași valoare numerică ca în °C.');
- N('Temperatura scade de la '+(24+seed)+' °C la '+(10+seed)+' °C. Modulul scăderii?',14,'°C','Scădem temperatura finală din cea inițială.');
+ N('Temperatura scade de la '+(24+seed)+' °C la '+(10+seed)+' °C. Cu câte grade Celsius scade temperatura?',14,'°C','Scădem temperatura finală din cea inițială.');
  N('Două mase egale de apă la '+(10+2*i)+' °C și '+(40+2*j)+' °C se amestecă fără pierderi apreciabile sau schimbare de stare. Temperatura de echilibru?',25+i+j,'°C','Pentru mase egale din aceeași substanță, media temperaturilor.');
  N('O tijă de '+(500+10*seed)+' mm ajunge la '+ro(500+10*seed+a/10)+' mm. Alungirea în SI?',a/10000,'m','Diferența în mm, apoi împărțim la 1000.');
  N('Un vas gradat arată '+(100+seed)+' cm³ înainte de încălzire și '+(100+seed+2*b)+' cm³ după încălzire. Creșterea volumului?',2*b,'cm³','Diferența volumelor.');
@@ -121,27 +121,27 @@ function generate(test,n,className='VI A'){
  C('Materialul '+['sticlă curată','carton gros','sticlă mată','folie transparentă'][j]+' se clasifică, în condiții obișnuite, ca:',['transparent','opac','translucid'],[0,1,2,0][j],'Clasificăm după transmiterea luminii și claritatea imaginii.');
  C('Într-un mediu transparent, omogen și izotrop, lumina se propagă:',['rectiliniu','obligatoriu circular','în zigzag'],0,'Raza este modelată printr-o linie dreaptă.');
  C('Un fascicul ale cărui raze se întâlnesc se numește:',['convergent','divergent','paralel'],0,'Razele converg spre un punct.');
- C('La eclipsa de '+(j%2?'Lună':'Soare')+', corpul din mijloc este:',['Luna','Pământul','Soarele'],j%2?1:0,'Eclipsă de Soare: Soare–Lună–Pământ; de Lună: Soare–Pământ–Lună.');
+ C('În spatele unui corp opac iluminat de o sursă întinsă, penumbra este zona în care:',['ajunge lumină directă numai dintr-o parte a sursei','nu ajunge deloc lumină directă','ajunge lumină directă din întreaga sursă'],0,'Penumbra primește lumină numai de la o parte a sursei.');
  C('Într-o oglindă plană imaginea este:',['virtuală și de aceeași mărime','reală și mai mică întotdeauna','răsturnată'],0,'Imaginea este simetrică obiectului și nu poate fi proiectată direct pe ecran.');
  N('Transformă viteza aproximativă a luminii 300 000 km/s în SI.',300000000,'m/s','Înmulțim cu 1000.');
  N('Cu c = 300 000 km/s, distanța parcursă în vid în '+a+' s?',300000*a,'km','d = c·t.');
  N('Cu c = 300 000 km/s, timpul pentru '+(30000*seed)+' km în vid?',seed/10,'s','t = d/c.');
- N('Un impuls parcurge '+(150000*b)+' km până la o oglindă și înapoi în vid. Timp total, cu c = 300 000 km/s?',b,'s','Drumul dus-întors este dublu.');
- N('Sursă punctiformă, obiect/ecran paralele: x₁ = '+(10*b)+' cm, x₂ = '+(20*b)+' cm, h = '+a+' cm. Înălțimea umbrei?',3*a,'cm','H = h·(x₁+x₂)/x₁.');
+ N('Un emițător trimite un impuls luminos în vid spre o oglindă aflată la '+(150000*b)+' km de emițător. După reflexie, impulsul revine la emițător. Timp total dus–întors, cu c = 300 000 km/s?',b,'s','Drumul dus-întors este dublu.');
+ N('Sursă punctiformă, obiect și ecran paralele: distanța sursă–obiect x₁ = '+(10*b)+' cm, distanța obiect–ecran x₂ = '+(20*b)+' cm, înălțimea obiectului h = '+a+' cm. Înălțimea umbrei?',3*a,'cm','H = h·(x₁+x₂)/x₁.');
  N('În modelul punctiform, obiectul are h = '+a+' cm și umbra H = '+(a*b)+' cm. Factorul de mărire?',b,'','H/h este raport adimensional.');
  N('Rază incidentă pe oglindă cu i = '+(10+2*seed)+'°. Unghiul de reflexie?',10+2*seed,'°','i = r, ambele față de normală.');
  N('Raza face '+(15+5*i)+'° cu suprafața oglinzii. Unghiul de incidență?',75-5*i,'°','Normala este perpendiculară pe suprafață.');
  N('Un obiect se află la '+(10+seed)+' cm de oglinda plană. Distanța obiect–imagine în SI?',2*(10+seed)/100,'m','Distanța este de două ori distanța obiect–oglindă.');
  N('Într-o secvență cu '+(a+2)+' imagini succesive realizate la intervale de '+b+' min, durata dintre prima și ultima fotografie în SI?',(a+1)*b*60,'s','Între N imagini sunt N−1 intervale.');
  C('La incidență oblică cu transmitere, din aer în apă raza refractată:',['se apropie de normală','se depărtează de normală','se întoarce obligatoriu în aer'],0,'Indicele de refracție al apei este mai mare decât al aerului.');
- C('Pentru a studia o eclipsă solară, un elev trebuie să:',['folosească simulări sau observare indirectă supravegheată','privească Soarele cu ochelari de soare obișnuiți','privească prin binoclu nefiltrat'],0,'Nu se privește direct Soarele în activitatea elevului.');
+ C('Pentru a studia lumina Soarelui fără a-și pune vederea în pericol, un elev trebuie să:',['folosească simulări sau observare indirectă supravegheată','privească Soarele cu ochelari de soare obișnuiți','privească prin binoclu nefiltrat'],0,'Nu se privește direct Soarele în activitatea elevului.');
  break;
  case 7:
  C('Unitatea SI a lungimii este:',['m','km','cm'],0,'Metrul este unitatea fundamentală.');
  C('Unitatea SI a vitezei este:',['m/s','km/h','m'],0,'Viteza este distanță raportată la timp.');
  C('Viteza medie se calculează cu:',['d/Δt','d·Δt','Δt/d'],0,'Drumul total se împarte la durata totală.');
  C('Durata unei mișcări cu v medie nenulă se calculează cu:',['d/v','v/d','v·d'],0,'Izolăm durata din v=d/Δt.');
- C('Distanța în MRU se calculează cu:',['|v|·Δt','Δt/v','v/Δt'],0,'Distanța este modulul vitezei × durata.');
+ C('Distanța în MRU se calculează cu:',['v·Δt','Δt/v','v/Δt'],0,'Distanța este viteza înmulțită cu durata.');
  C('Un mobil este în repaus față de reper dacă:',['poziția față de reper nu se schimbă','viteza este mereu nenulă','reperul nu există'],0,'Mișcarea sau repausul se definesc în raport cu reperul.');
  N('Transformă '+ro(3.6*a)+' km/h în m/s.',a,'m/s','Împărțim la 3,6.');
  N('Transformă '+ro(seed/10)+' km în m.',seed*100,'m','Înmulțim cu 1000.');
@@ -154,7 +154,7 @@ function generate(test,n,className='VI A'){
  N('Problemă 1: drumul este '+ro(a*b/10)+' km, durata '+Math.floor(100*b/60)+' min și '+(100*b%60)+' s. Calculează viteza medie în SI.',a,'m/s','Drum/durată.');
  N('Problemă 2: un mobil are viteza de '+a+' m/s și merge '+(20*b)+' s în MRU. Distanța?',20*a*b,'m','d = v·Δt.');
  N('Problemă 3: un mobil străbate '+(50*a*b)+' m cu viteza medie '+b+' m/s. Durata?',50*a,'s','Δt = d/v.');
- N('Un mobil încetinește pe axa pozitivă de la '+(a+2*b)+' m/s la '+a+' m/s în '+b+' s. Accelerația medie?',-2,'m/s²','Variația vitezei împărțită la durată.');
+ N('Un mobil merge, fără întoarceri, de la gradația '+(20+seed+a*b)+' m la gradația '+(20+seed)+' m în '+b+' s. Viteza medie?',a,'m/s','Scădem gradația mai mică din cea mai mare; împărțim distanța la durată.');
  break;
  case 8: {
  // Subiect I: câte un concept din fiecare capitol.

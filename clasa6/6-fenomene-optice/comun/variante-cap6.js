@@ -1,7 +1,7 @@
 /* Variante individualizate – 32 per lecție; numai enunțurile sunt livrate elevilor. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.Cap6=api})(typeof globalThis!=='undefined'?globalThis:this,()=>{
 'use strict';
-const titles=['Surse de lumină și corpuri luminate','Propagarea rectilinie a luminii. Viteza luminii','Formarea umbrei','Eclipsele','Reflexia și refracția luminii'];
+const titles=['Surse de lumină și corpuri luminate','Propagarea rectilinie a luminii. Viteza luminii','Formarea umbrei','Eclipsele (extindere)','Reflexia și refracția luminii'];
 const materials=['sticlă curată','carton gros','sticlă mată','folie transparentă întinsă','placă de lemn','hârtie de calc','apă limpede','placă de metal'];
 const objects=['Soarele','o carte iluminată','un LED aprins','Luna','un licurici luminos','o oglindă luminată','o stea','un perete luminat'];
 const ro=x=>String(Number(x.toFixed(5))).replace('.',',');
@@ -27,7 +27,7 @@ case 3:tasks=[
  'Sursă punctiformă, obiect și ecran paralele: obiectul are înălțimea '+a+' cm. Distanța sursă–obiect este '+(10*b)+' cm, obiect–ecran '+(20*b)+' cm. Află distanța sursă–ecran în SI.',
  'Pentru montajul anterior calculează factorul de mărire și înălțimea umbrei în cm.',
  'Un obiect de '+(a+1)+' cm produce, cu sursă punctiformă, o umbră de '+((a+1)*b)+' cm. Calculează factorul de mărire.',
- 'Într-un montaj cu sursă punctiformă, h = '+a+' cm, H = '+(a*(b+1))+' cm, x₁ = '+(5*n+10)+' cm. Calculează distanța obiect–ecran x₂ în cm.',
+ 'Într-un montaj cu sursă punctiformă, h = '+a+' cm, H = '+(a*(b+1))+' cm, distanța sursă–obiect x₁ = '+(5*n+10)+' cm. Calculează distanța obiect–ecran x₂ în cm.',
  'Sursa punctiformă și ecranul rămân fixe; obiectul se apropie de sursă. Explică modificarea umbrei.'];break;
 case 4:tasks=[
  'Desenează alinierea corpurilor pentru o eclipsă de '+(j%2?'Lună':'Soare')+'. Etichetează corpurile și direcția luminii.',

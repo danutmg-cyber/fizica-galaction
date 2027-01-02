@@ -19,21 +19,82 @@ const car=(x,y,col=C.teal)=>rect(x,y,88,37,col)+rect(x+14,y-20,48,25,col)+circle
 const lamp=(x,y,on)=>circle(x,y,on?32:26,on?'#ffe8a2':C.light)+circle(x,y,23,on?C.gold:'#afc3ca')+line(x-13,y-13,x+13,y+13)+line(x+13,y-13,x-13,y+13);
 const f=n=>Number(n.toFixed(1)).toLocaleString('ro-RO');
 function draw(mode,k,v,p){let s='',read='',cap='';const t=p*6;
- if(['states','phase'].includes(mode)){
- let state=k;if(mode==='phase')state=k===0?(p<.5?0:1):k===1?(p<.5?1:0):k===2?(p<.5?1:2):(p<.5?2:1);
- s=path('M180 65 V280 H460 V65',C.ink,5);
- if(state===0)s+=rect(245,180,150,95,'#80bacf');if(state===1)s+=rect(185,210,270,65,'#7fbdd8',0);
- for(let i=0;i<v*4;i++){let x,y;if(state===0){x=260+i%5*27;y=195+Math.floor(i/5)*13;}else if(state===1){x=205+i%8*30;y=225+Math.floor(i/8)*12;}else{x=205+(i*63+p*130)%230;y=95+(i*37+p*85)%155;}s+=circle(x,y,4,state===0?C.ink:C.blue);}
- read=mode==='states'?['Solidul își păstrează forma proprie.','Lichidul ia forma părții ocupate din vas.','Gazul ocupă spațiul disponibil.'][state]:['Solid → lichid','Lichid → solid','Lichid → gaz','Gaz → lichid'][k];
- if(mode==='states'&&state===0)read='Solidul își păstrează forma proprie.';
- cap='Punctele sunt o reprezentare simplificată a particulelor; dimensiunile și distanțele nu sunt la scară.';
+ if(mode==='states'){
+  const vessels=[{x:60,w:180,h:178},{x:330,w:250,h:140}],bottom=260,area=14400;
+  for(let i=0;i<2;i++){
+   const {x,w,h}=vessels[i],top=bottom-h;
+   if(k===0)s+=rect(x+(w-92)/2,bottom-68,92,68,'#b68b53',3);
+   if(k===1)s+=rect(x+3,bottom-area/(w-6),w-6,area/(w-6),'#83c6e4',0);
+   if(k===2){
+    s+=rect(x+3,top+3,w-6,h-6,'#d7eaf3',0);
+    for(let n=0;n<18;n++)s+=circle(x+14+(n*47)%(w-28),top+14+(n*31)%(h-28),3,C.blue);
+    s+=line(x,top,x+w,top,C.ink,5);
+   }
+   s+=path(`M${x} ${top} V${bottom} H${x+w} V${top}`,C.ink,4)+text(x+12,top-12,'Vasul '+(i+1),20);
+   s+=text(x+12,292,k===0?'Bloc de lemn':k===1?'Aceeași cantitate de apă':'Aer în vas închis',17);
+  }
+  read='Compară forma corpului și spațiul ocupat în cele două vase.';
+  cap=k===2?'Imaginează-ți transferul aceleiași cantități de gaz între recipiente închise. Punctele reprezintă schematic particule, nu sunt la scară.':'Schema compară același corp în două recipiente. Desenele au aceeași scară relativă.';
+ }else if(mode==='phase'){
+  let state=k===0?(p<.5?0:1):k===1?(p<.5?1:0):k===2?(p<.5?1:2):(p<.5?2:1);
+  s=path('M180 65 V280 H460 V65',C.ink,5);
+  if(state===0)s+=rect(245,180,150,95,'#80bacf');if(state===1)s+=rect(185,210,270,65,'#7fbdd8',0);
+  for(let i=0;i<v*4;i++){let x,y;if(state===0){x=260+i%5*27;y=195+Math.floor(i/5)*13;}else if(state===1){x=205+i%8*30;y=225+Math.floor(i/8)*12;}else{x=205+(i*63+p*130)%230;y=95+(i*37+p*85)%155;}s+=circle(x,y,4,state===0?C.ink:C.blue);}
+  read=['Solid → lichid','Lichid → solid','Lichid → gaz','Gaz → lichid'][k];cap='Punctele sunt o reprezentare simplificată a particulelor; dimensiunile și distanțele nu sunt la scară.';
  }else if(mode==='phenomena'){
- if(k===0)s=car(80+p*370,200)+line(50,250,590,250);else if(k===1)s=rect(220,135,130*(1-p*.5),110*(1-p),'#8ec4d8')+rect(200,255-p*30,240,p*35+3,C.blue);else s=rect(220,150+p*30,140+p*v*12,100-p*40,C.gold)+arrow(290,70,290,140+p*30);
- read=['Poziția se schimbă.','Gheața se transformă în apă lichidă.','Forma corpului se schimbă.'][k];cap='Compară începutul și sfârșitul folosind cursorul „Evoluția”.';
+  if(k===0){
+   const x=65+480*p;
+   s=line(65,250,545,250,C.ink,3)+car(x-44,185)+line(x,235,x,266,C.red,2,'4 3');
+   for(let i=0;i<=10;i++)s+=line(65+48*i,250,65+48*i,264,C.ink,2)+text(59+48*i,288,i,16);
+   s+=text(65,55,'Reper: axa gradată',22)+text(571,288,'cm',16);
+   read='Compară poziția marcajului roșu la început și la sfârșit.';
+   cap='Mișcare ilustrată pe o axă gradată; timpul animației nu reprezintă o măsurare fizică.';
+  }else if(k===1){
+   const side=106*(1-p),pool=38*p;
+   s=rect(95,245,450,20,'#c7dce5',8)+rect(115,245-pool,410,pool,'#83c6e4',0);
+   if(side>.01)s+=rect(320-side/2,245-pool-side,side,side,'#c4e7ef',3)+path(`M${320-side/2} ${245-pool-side} h${side} v${side}`,'#4698b0',3);
+   s+=circle(320,80,40,'#f3d37e')+text(253,45,'Încălzire',20);
+   read='Observă câtă gheață mai există și cum apare apa lichidă.';
+   cap='Topirea este reprezentată calitativ; dimensiunile desenului și durata nu sunt la scară.';
+  }else{
+   const h=110-48*p,w=145+60*p;
+   s=rect(115,255,410,15,'#c7dce5',2)+rect(320-w/2,255-h,w,h,C.gold,8)+rect(320-w/2-35,243-h,w+70,12,'#567381',2);
+   if(p>0)s+=arrow(320,55,320,235-h,C.red);
+   s+=text(72,40,'Burete apăsat între două suprafețe',21);
+   read='Compară forma buretelui înainte și după apăsare.';
+   cap='Deformare calitativă. Săgeata indică sensul apăsării, nu valoarea forței.';
+  }
  }else if(mode==='quantities'){
- s=text(70,75,['LUNGIME','MASĂ','DURATĂ'][k],26)+rect(75,115,490,110,'white')+text(220,185,`${v} ${['cm','kg','s'][k]}`,44)+text(90,275,['Instrument: riglă','Instrument: balanță','Instrument: cronometru'][k]);read=`Valoare numerică: ${v}; unitate: ${['cm','kg','s'][k]}.`;cap='Alegem o unitate de același fel cu mărimea măsurată.';
+  const val=k===0?(8*v+3)/10:k===1?v*.5:2*v+3,unit=['cm','kg','s'][k];
+  if(k===0){
+   const x=65,step=42,bottom=260,end=x+val*step;
+   s=text(65,52,'Riglă: gradație de 1 mm',24)+rect(52,192,540,80,'#f6e5a5',4)+rect(x,116,val*step,42,C.teal,1);
+   for(let i=0;i<=120;i++){const px=x+i*step/10,len=i%10===0?30:i%5===0?20:11;s+=line(px,192,px,192+len,C.ink,i%10===0?2:1);if(i%10===0)s+=text(px-5,257,i/10,14);}
+   s+=line(x,108,x,196,C.red,2,'4 3')+line(end,108,end,196,C.red,2,'4 3')+text(572,181,'cm',16);
+  }else if(k===1){
+   const cx=320,cy=168,r=105,theta=n=>(135+270*n/5)*Math.PI/180;
+   s=text(65,25,'Balanță analogică: gradație de 0,5 kg',21)+circle(cx,cy,133,'#dbe6eb')+circle(cx,cy,120,'white');
+   for(let j=0;j<=10;j++){const a=theta(j/2),major=j%2===0,rt=major?85:94;s+=line(cx+rt*Math.cos(a),cy+rt*Math.sin(a),cx+r*Math.cos(a),cy+r*Math.sin(a),C.ink,major?3:2);if(major)s+=text(cx+70*Math.cos(a)-5,cy+70*Math.sin(a)+5,j/2,18);}
+   const a=theta(val);s+=line(cx,cy,cx+98*Math.cos(a),cy+98*Math.sin(a),C.red,4)+circle(cx,cy,7,C.ink)+text(303,226,'kg',22);
+  }else{
+   s=text(65,53,'Cronometru digital – oprit',24)+rect(157,82,326,200,'#456677',22)+rect(178,108,284,120,'#e1f3eb',9)+text(212,182,String(val).padStart(2,'0')+' s',58)+circle(320,253,13,C.gold);
+  }
+  read=['Citește lungimea corpului, în centimetri.','Citește masa indicată de ac, în kilograme.','Citește durata indicată, în secunde.'][k];
+  cap=['Gradația mică reprezintă 0,1 cm. Capătul stâng al corpului este la zero.','Între două valori întregi există o gradație de 0,5 kg.','Cronometrul este oprit. Indicația este o durată în secunde.'][k];
+  return {svg:`<svg viewBox="0 0 640 340" role="img" aria-label="${read}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`,read,cap,answer:val,unit};
  }else if(mode==='properties'){
- for(let i=0;i<v;i++){const col=i%2?C.gold:C.teal,sz=18+(i%3)*9,x=80+i*91,y=165+(p-.5)*(k===0?(i%2?70:-70):k===1?(i%3?60:-60):(i%3-1)*70);s+=(i%3===0?circle(x,y,sz,col):rect(x-sz,y-sz,sz*2,sz*2,col))+text(x-16,290,String.fromCharCode(65+i));}read='Aceleași corpuri, grupate după '+['culoare','formă','mărime'][k]+'.';cap='La schimbarea criteriului, comparăm o altă proprietate a acelorași corpuri.';
+  const bodies=[['A',0,0,0],['B',1,1,1],['C',0,1,0],['D',1,0,1],['E',0,0,1],['F',1,1,0]].slice(0,v);
+  const names=[['Verde-albăstrui','Galben'],['Cerc','Pătrat'],['Mic','Mare']][k];
+  for(let g=0;g<2;g++){
+   const x0=24+g*310;
+   s+=rect(x0,44,292,260,'#e7f0f3',10)+text(x0+14,76,names[g],20);
+   const group=bodies.filter(b=>b[k+1]===g);
+   group.forEach(([id,col,shape,size],i)=>{const x=x0+52+(i%3)*93,y=142+Math.floor(i/3)*104,r=size?29:18,fill=col?C.gold:C.teal;
+    s+=shape?rect(x-r,y-r,2*r,2*r,fill,0):circle(x,y,r,fill);s+=text(x-6,y+49,id,18);
+   });
+  }
+  read='Numără corpurile din fiecare grup. Schimbă criteriul: identificatorul fiecărui corp rămâne același.';
+  cap='Culoarea, forma și mărimea fiecărui corp se păstrează; numai gruparea se schimbă.';
  }else if(['ruler','errors'].includes(mode)){
  const start=mode==='ruler'?k*2:0,x=80+start*45,w=v*45;
  s=rect(65,210,515,55,'#f9e8a8')+rect(x,140,w,40,C.teal);
